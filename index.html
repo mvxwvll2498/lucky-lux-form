@@ -413,7 +413,7 @@ textarea { resize: vertical; min-height: 80px; }
           </div>
         </label>
         <div class="swap-fields" id="swapFields">
-          <div class="swap-note">สีที่ <strong>ถอดออก</strong> จะบันทึก OUT ใน Stock Ledger อัตโนมัติ</div>
+          <div class="swap-note">ระบบจะบันทึก <strong>OUT</strong> (สีที่ถอด) และ <strong>IN</strong> (สีปลายทางที่ขาย) เข้า Stock Ledger อัตโนมัติทั้งคู่ — เลือกสีปลายทางให้ตรงกับสีที่ขายจริงด้วย ไม่งั้น stock จะติดลบ</div>
           <div class="swap-row">
             <div class="field">
               <label>สีที่ถอดออก (OUT)</label>
@@ -422,6 +422,16 @@ textarea { resize: vertical; min-height: 80px; }
             <div class="field">
               <label>จำนวนที่ถอด</label>
               <input type="number" id="swapOutQty" value="1" min="1" />
+            </div>
+          </div>
+          <div class="swap-row">
+            <div class="field">
+              <label>สลับเข้าสี (ปลายทาง — สีที่ขาย)</label>
+              <select id="swapInSku" onchange="calcTotals()"><option value="">— เลือก SKU ที่ขาย —</option></select>
+            </div>
+            <div class="field">
+              <label>จำนวนที่สลับเข้า</label>
+              <input type="number" id="swapInQty" value="1" min="1" />
             </div>
           </div>
           <div class="field">
@@ -553,6 +563,27 @@ function populateSwapSelects() {
   ['swapOutSku','swapOnlyOut','swapOnlyIn'].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=opts; });
 }
 
+/**
+ * populateSwapInOptions — fills the "สลับเข้าสี (ปลายทาง)" dropdown with
+ * the SKUs currently in the cart (.item-row), so the swap destination
+ * always matches something actually being sold in this order.
+ * Preserves the previously selected value when re-populated, e.g. after
+ * adding/removing an item or changing a color while the swap panel is open.
+ */
+function populateSwapInOptions() {
+  const sel = document.getElementById('swapInSku');
+  if (!sel) return;
+  const prevVal = sel.value;
+  sel.innerHTML = '<option value="">— เลือก SKU ที่ขาย —</option>';
+  document.querySelectorAll('.item-row').forEach(row => {
+    const m = row.id.match(/item-(\d+)/); if (!m) return;
+    const id = m[1];
+    const pid = document.getElementById(`colorSel-${id}`)?.value;
+    if (pid) sel.innerHTML += `<option value="${pid}">${pid}</option>`;
+  });
+  if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+}
+
 function addItem(frame='OR') {
   itemCount++;
   const id=itemCount;
@@ -602,7 +633,9 @@ function removeItem(id) { document.getElementById(`item-${id}`)?.remove(); calcT
 function getSelectedFrame(id) { return document.getElementById(`item-${id}`)?.querySelector('.frame-btn.active')?.textContent||'OR'; }
 
 function toggleSwapFields() {
-  document.getElementById('swapFields').classList.toggle('open', document.getElementById('swapToggle').checked);
+  const isOpen = document.getElementById('swapToggle').checked;
+  document.getElementById('swapFields').classList.toggle('open', isOpen);
+  if (isOpen) populateSwapInOptions();
 }
 
 function calcTotals() {
@@ -618,6 +651,9 @@ function calcTotals() {
   document.getElementById('subtotal').textContent='฿'+Math.round(sub).toLocaleString('th-TH');
   document.getElementById('discountDisplay').textContent=disc>0?'-฿'+Math.round(disc).toLocaleString('th-TH'):'฿0';
   document.getElementById('netTotal').textContent='฿'+Math.round(net).toLocaleString('th-TH');
+  // Keep the swap destination dropdown in sync with the current cart
+  // whenever items/colors change, but only while the swap panel is open.
+  if (document.getElementById('swapToggle')?.checked) populateSwapInOptions();
 }
 
 async function submitSale() {
@@ -635,8 +671,19 @@ async function submitSale() {
   });
   if (!valid||!items.length) { showToast('กรุณาเลือกสินค้าให้ครบ','error'); return; }
   if (!document.getElementById('saleDate').value) { showToast('กรุณาเลือกวันที่','error'); return; }
+
   const hasSwap=document.getElementById('swapToggle').checked;
   const swapOut=hasSwap ? document.getElementById('swapOutSku').value : '';
+  const swapIn =hasSwap ? document.getElementById('swapInSku').value  : '';
+
+  // Guard against the original bug: a swap without a destination SKU
+  // would only write OUT (source) and silently skip the IN — which is
+  // exactly what caused MM-LB / MM-RP to go negative. Block it here.
+  if (hasSwap && swapOut && !swapIn) {
+    showToast('กรุณาเลือก "สลับเข้าสี (ปลายทาง)" ด้วย ไม่งั้น stock จะติดลบ','error');
+    return;
+  }
+
   const payload={
     date:document.getElementById('saleDate').value,
     customer:document.getElementById('customer').value.trim(),
@@ -647,7 +694,13 @@ async function submitSale() {
     discount_pct:parseFloat(document.getElementById('discountPct').value)||0,
     discount_thb:parseFloat(document.getElementById('discountThb').value)||0,
     items,
-    swap: hasSwap&&swapOut ? { out_sku:swapOut, out_qty:parseFloat(document.getElementById('swapOutQty').value)||1, note:document.getElementById('swapNote').value } : null
+    swap: hasSwap&&swapOut ? {
+      out_sku:swapOut,
+      out_qty:parseFloat(document.getElementById('swapOutQty').value)||1,
+      in_sku:swapIn,
+      in_qty:parseFloat(document.getElementById('swapInQty').value)||1,
+      note:document.getElementById('swapNote').value
+    } : null
   };
   const btn=document.getElementById('submitBtn');
   btn.disabled=true; btn.classList.add('loading'); btn.childNodes[0].textContent='กำลังบันทึก...';
@@ -656,7 +709,7 @@ async function submitSale() {
     document.getElementById('saleForm').style.display='none';
     document.getElementById('successOverlay').classList.add('show');
     document.getElementById('successTitle').textContent='บันทึกสำเร็จ!';
-    document.getElementById('successMsg').textContent=`${items.length} รายการ${hasSwap&&swapOut?' + บันทึกสลับเบาะ':''} เข้า Google Sheet แล้ว`;
+    document.getElementById('successMsg').textContent=`${items.length} รายการ${hasSwap&&swapOut?' + บันทึกสลับเบาะ (OUT+IN)':''} เข้า Google Sheet แล้ว`;
   } catch(e) {
     showToast('เชื่อมต่อไม่ได้','error');
     btn.disabled=false; btn.classList.remove('loading'); btn.childNodes[0].textContent='บันทึกลง Google Sheet';
@@ -698,6 +751,11 @@ function resetForm() {
     ['cusType','channel','useSegment'].forEach(id=>document.getElementById(id).value='');
     document.getElementById('swapToggle').checked=false;
     document.getElementById('swapFields').classList.remove('open');
+    document.getElementById('swapOutSku').value='';
+    document.getElementById('swapOutQty').value=1;
+    document.getElementById('swapInSku').value='';
+    document.getElementById('swapInQty').value=1;
+    document.getElementById('swapNote').value='';
     document.getElementById('saleDate').value=today;
     const btn=document.getElementById('submitBtn');
     btn.disabled=false; btn.classList.remove('loading'); btn.childNodes[0].textContent='บันทึกลง Google Sheet';
