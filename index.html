@@ -422,15 +422,25 @@ textarea { resize: vertical; min-height: 80px; }
           </div>
         </label>
         <div class="swap-fields" id="swapFields">
-          <div class="swap-note">สีที่ <strong>ถอดออก</strong> จะบันทึก OUT ใน Stock Ledger อัตโนมัติ</div>
+          <div class="swap-note">ถอดสี <strong>OUT</strong> ออก แล้วหุ้มเป็นสี <strong>IN</strong> ที่ขาย — บันทึกทั้ง OUT+IN ใน Stock Ledger อัตโนมัติ (กันสต็อกติดลบ)</div>
           <div class="swap-row">
             <div class="field">
-              <label>สีที่ถอดออก (OUT)</label>
+              <label>สีที่ถอดออก — OUT</label>
               <select id="swapOutSku"><option value="">— เลือก SKU —</option></select>
             </div>
             <div class="field">
               <label>จำนวนที่ถอด</label>
               <input type="number" id="swapOutQty" value="1" min="1" />
+            </div>
+          </div>
+          <div class="swap-row">
+            <div class="field">
+              <label>สีที่ใส่เข้า — IN (สีที่ขาย)</label>
+              <select id="swapInSku"><option value="">— เลือก SKU —</option></select>
+            </div>
+            <div class="field">
+              <label>จำนวนที่ใส่</label>
+              <input type="number" id="swapInQty" value="1" min="1" />
             </div>
           </div>
           <div class="field">
@@ -559,7 +569,7 @@ async function loadProducts() {
 function populateSwapSelects() {
   const all = [...PRODUCTS.MM,...PRODUCTS.OR,...PRODUCTS.LUX];
   const opts = '<option value="">— เลือก SKU —</option>' + all.map(p=>`<option value="${p.id}">${p.id} — ${p.color}</option>`).join('');
-  ['swapOutSku','swapOnlyOut','swapOnlyIn'].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=opts; });
+  ['swapOutSku','swapInSku','swapOnlyOut','swapOnlyIn'].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=opts; });
 }
 
 function addItem(frame='OR') {
@@ -675,6 +685,8 @@ async function submitSale() {
   if (!document.getElementById('saleDate').value) { showToast('กรุณาเลือกวันที่','error'); return; }
   const hasSwap=document.getElementById('swapToggle').checked;
   const swapOut=hasSwap ? document.getElementById('swapOutSku').value : '';
+  const swapIn =hasSwap ? document.getElementById('swapInSku').value  : '';
+  if (hasSwap && (!swapOut || !swapIn)) { showToast('สลับเบาะ: ต้องเลือกทั้งสี OUT และ IN','error'); return; }
   const payload={
     date:document.getElementById('saleDate').value,
     customer:document.getElementById('customer').value.trim(),
@@ -685,7 +697,11 @@ async function submitSale() {
     discount_pct:parseFloat(document.getElementById('discountPct').value)||0,
     discount_thb:parseFloat(document.getElementById('discountThb').value)||0,
     items,
-    swap: hasSwap&&swapOut ? { out_sku:swapOut, out_qty:parseFloat(document.getElementById('swapOutQty').value)||1, note:document.getElementById('swapNote').value } : null
+    swap: hasSwap&&swapOut&&swapIn ? {
+      out_sku:swapOut, out_qty:parseFloat(document.getElementById('swapOutQty').value)||1,
+      in_sku:swapIn,   in_qty:parseFloat(document.getElementById('swapInQty').value)||1,
+      note:document.getElementById('swapNote').value
+    } : null
   };
   const btn=document.getElementById('submitBtn');
   btn.disabled=true; btn.classList.add('loading'); btn.childNodes[0].textContent='กำลังบันทึก...';
@@ -732,8 +748,9 @@ function resetForm() {
   if (currentTab==='sale') {
     document.getElementById('saleForm').style.display='block';
     document.getElementById('itemsContainer').innerHTML=''; itemCount=0;
-    ['customer','discountPct','discountThb','notes'].forEach(id=>document.getElementById(id).value='');
-    ['cusType','channel','useSegment'].forEach(id=>document.getElementById(id).value='');
+    ['customer','discountPct','discountThb','notes','swapNote'].forEach(id=>document.getElementById(id).value='');
+    ['cusType','channel','useSegment','swapOutSku','swapInSku'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('swapOutQty').value=1; document.getElementById('swapInQty').value=1;
     document.getElementById('swapToggle').checked=false;
     document.getElementById('swapFields').classList.remove('open');
     document.getElementById('saleDate').value=today;
