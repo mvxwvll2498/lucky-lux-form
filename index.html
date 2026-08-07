@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light only">
 <title>Lucky & Lux — บันทึกยอดขาย</title>
 <style>
@@ -145,55 +145,64 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); backgro
 select { cursor: pointer; }
 textarea { resize: vertical; min-height: 80px; }
 
-.items-head {
-  display: grid; grid-template-columns: 110px 1fr 60px 90px;
-  gap: 8px; padding: 0 0 10px; border-bottom: 1.5px solid var(--border); margin-bottom: 12px;
-}
-.items-head span {
-  font-size: 14px; font-weight: 700; color: var(--text-dim);
-  letter-spacing: 0.04em; text-transform: uppercase; text-align: center;
-  font-family: 'IBM Plex Mono', monospace;
-}
-.items-head span:nth-child(2) { text-align: left; }
+.items-head { display: none; }  /* each item is now a self-labeled card */
 
 .item-row {
-  display: grid; grid-template-columns: 110px 1fr 60px 90px;
-  gap: 8px; margin-bottom: 10px; align-items: center; position: relative;
+  display: flex; flex-direction: column; gap: 14px;
+  border: 1.5px solid var(--border); border-radius: var(--radius);
+  background: var(--surface2); padding: 16px; margin-bottom: 14px;
 }
+.item-card-head { display: flex; align-items: center; justify-content: space-between; }
+.item-num {
+  font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 700;
+  color: var(--text-dim); letter-spacing: 0.06em; text-transform: uppercase;
+}
+.item-field { display: flex; flex-direction: column; gap: 8px; }
+.item-label { font-size: 17px; font-weight: 700; color: var(--text-mid); }
 
-.frame-select { display: flex; gap: 5px; }
+/* ── Grouped frame selector: LUCKY (MM/OR) + LUX ── */
+.frame-block { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; align-items: stretch; }
+.frame-group {
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  background: #fff; padding: 8px 8px 10px;
+}
+.frame-group-label {
+  display: block; text-align: center; font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.12em; color: var(--text-dim);
+  margin-bottom: 8px;
+}
+.frame-btns { display: flex; gap: 6px; height: calc(100% - 29px); }
 .frame-btn {
-  flex: 1; padding: 12px 4px; border-radius: var(--radius-sm);
+  flex: 1; padding: 14px 6px; border-radius: var(--radius-sm);
   border: 1.5px solid var(--border); background: var(--surface2);
-  color: var(--text-dim); font-family: 'IBM Plex Mono', monospace;
-  font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.12s;
+  color: var(--text-mid); font-family: 'IBM Plex Mono', monospace;
+  font-size: 18px; font-weight: 700; cursor: pointer; text-align: center;
+  transition: all 0.12s; min-height: 54px;
 }
 .frame-btn:hover { border-color: var(--border-dark); color: var(--text); }
 .frame-btn.mm.active  { background: var(--mm);  border-color: var(--mm-border);  color: var(--mm-text); }
 .frame-btn.or.active  { background: var(--or);  border-color: var(--or-border);  color: var(--or-text); }
 .frame-btn.lux.active { background: var(--lux); border-color: var(--lux-border); color: var(--lux-text); }
 
-.color-wrap select { font-size: 17px; padding: 12px 10px; }
+.color-wrap select { font-size: 19px; padding: 15px 12px; }
 .color-wrap.mm select  { border-color: var(--mm-border);  background: #f0faf3; }
 .color-wrap.or select  { border-color: var(--or-border);  background: #fffbf0; }
 .color-wrap.lux select { border-color: var(--lux-border); background: #fff5f0; }
 
+.qty-price-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .item-row input[type="number"] {
-  text-align: center; padding: 12px 6px; font-size: 18px; font-weight: 600;
+  text-align: center; padding: 15px 8px; font-size: 20px; font-weight: 700;
   -moz-appearance: textfield;
 }
 .item-row input[type="number"]::-webkit-outer-spin-button,
 .item-row input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
 
 .remove-btn {
-  position: absolute; right: -32px; top: 50%; transform: translateY(-50%);
-  width: 28px; height: 28px; border-radius: 50%;
   border: 1.5px solid var(--border); background: var(--surface);
-  color: var(--text-dim); font-size: 18px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  opacity: 0; transition: opacity 0.12s;
+  color: var(--text-mid); font-size: 15px; font-weight: 600; cursor: pointer;
+  padding: 7px 14px; border-radius: 20px; font-family: 'Sarabun', sans-serif;
+  display: inline-flex; align-items: center; gap: 5px;
 }
-.item-row:hover .remove-btn { opacity: 1; }
 .remove-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
 
 .add-row-btn {
@@ -306,10 +315,10 @@ textarea { resize: vertical; min-height: 80px; }
 .toast.error   { border-color: var(--red); }
 .toast-icon { font-size: 22px; }
 
-@media (max-width: 420px) {
-  .items-head, .item-row { grid-template-columns: 95px 1fr 50px 78px; }
-  .remove-btn { right: -28px; }
+@media (max-width: 400px) {
   .field-grid { grid-template-columns: 1fr; }
+  .frame-block { grid-template-columns: 1fr; }  /* stack LUCKY over LUX on narrow phones */
+  .frame-btns { height: auto; }
 }
 </style>
 </head>
@@ -413,7 +422,7 @@ textarea { resize: vertical; min-height: 80px; }
           </div>
         </label>
         <div class="swap-fields" id="swapFields">
-          <div class="swap-note">ระบบจะบันทึก <strong>OUT</strong> (สีที่ถอด) และ <strong>IN</strong> (สีปลายทางที่ขาย) เข้า Stock Ledger อัตโนมัติทั้งคู่ — เลือกสีปลายทางให้ตรงกับสีที่ขายจริงด้วย ไม่งั้น stock จะติดลบ</div>
+          <div class="swap-note">สีที่ <strong>ถอดออก</strong> จะบันทึก OUT ใน Stock Ledger อัตโนมัติ</div>
           <div class="swap-row">
             <div class="field">
               <label>สีที่ถอดออก (OUT)</label>
@@ -422,16 +431,6 @@ textarea { resize: vertical; min-height: 80px; }
             <div class="field">
               <label>จำนวนที่ถอด</label>
               <input type="number" id="swapOutQty" value="1" min="1" />
-            </div>
-          </div>
-          <div class="swap-row">
-            <div class="field">
-              <label>สลับเข้าสี (ปลายทาง — สีที่ขาย)</label>
-              <select id="swapInSku" onchange="calcTotals()"><option value="">— เลือก SKU ที่ขาย —</option></select>
-            </div>
-            <div class="field">
-              <label>จำนวนที่สลับเข้า</label>
-              <input type="number" id="swapInQty" value="1" min="1" />
             </div>
           </div>
           <div class="field">
@@ -563,45 +562,52 @@ function populateSwapSelects() {
   ['swapOutSku','swapOnlyOut','swapOnlyIn'].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=opts; });
 }
 
-/**
- * populateSwapInOptions — fills the "สลับเข้าสี (ปลายทาง)" dropdown with
- * the SKUs currently in the cart (.item-row), so the swap destination
- * always matches something actually being sold in this order.
- * Preserves the previously selected value when re-populated, e.g. after
- * adding/removing an item or changing a color while the swap panel is open.
- */
-function populateSwapInOptions() {
-  const sel = document.getElementById('swapInSku');
-  if (!sel) return;
-  const prevVal = sel.value;
-  sel.innerHTML = '<option value="">— เลือก SKU ที่ขาย —</option>';
-  document.querySelectorAll('.item-row').forEach(row => {
-    const m = row.id.match(/item-(\d+)/); if (!m) return;
-    const id = m[1];
-    const pid = document.getElementById(`colorSel-${id}`)?.value;
-    if (pid) sel.innerHTML += `<option value="${pid}">${pid}</option>`;
-  });
-  if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
-}
-
 function addItem(frame='OR') {
   itemCount++;
   const id=itemCount;
   const row=document.createElement('div');
   row.className='item-row'; row.id=`item-${id}`;
+  row.dataset.frame = frame;
   const opts=buildColorOptions(frame), defSell=getDefaultSell(frame);
   row.innerHTML=`
-    <div class="frame-select">
-      <button class="frame-btn mm ${frame==='MM'?'active':''}" onclick="setFrame(${id},'MM')">MM</button>
-      <button class="frame-btn or ${frame==='OR'?'active':''}" onclick="setFrame(${id},'OR')">OR</button>
-      <button class="frame-btn lux ${frame==='LUX'?'active':''}" onclick="setFrame(${id},'LUX')">LUX</button>
+    <div class="item-card-head">
+      <span class="item-num">สินค้า / Item</span>
+      <button type="button" class="remove-btn" onclick="removeItem(${id})">✕ ลบ</button>
     </div>
-    <div class="color-wrap ${frame.toLowerCase()}" id="colorWrap-${id}">
-      <select id="colorSel-${id}" onchange="onColorChange(${id})">${opts}</select>
+    <div class="item-field">
+      <label class="item-label">รุ่น / Frame</label>
+      <div class="frame-block">
+        <div class="frame-group">
+          <span class="frame-group-label">LUCKY</span>
+          <div class="frame-btns">
+            <button type="button" class="frame-btn mm ${frame==='MM'?'active':''}" onclick="setFrame(${id},'MM')">MM</button>
+            <button type="button" class="frame-btn or ${frame==='OR'?'active':''}" onclick="setFrame(${id},'OR')">OR</button>
+          </div>
+        </div>
+        <div class="frame-group">
+          <span class="frame-group-label">LUX</span>
+          <div class="frame-btns">
+            <button type="button" class="frame-btn lux ${frame==='LUX'?'active':''}" onclick="setFrame(${id},'LUX')">Lux</button>
+          </div>
+        </div>
+      </div>
     </div>
-    <input type="number" id="qty-${id}" value="1" min="1" oninput="calcTotals()" />
-    <input type="number" id="price-${id}" value="${defSell}" min="0" oninput="calcTotals()" />
-    <button class="remove-btn" onclick="removeItem(${id})">×</button>`;
+    <div class="item-field">
+      <label class="item-label">สีเบาะ / Color</label>
+      <div class="color-wrap ${frame.toLowerCase()}" id="colorWrap-${id}">
+        <select id="colorSel-${id}" onchange="onColorChange(${id})">${opts}</select>
+      </div>
+    </div>
+    <div class="qty-price-row">
+      <div class="item-field">
+        <label class="item-label">จำนวน / Qty</label>
+        <input type="number" id="qty-${id}" value="1" min="1" oninput="calcTotals()" />
+      </div>
+      <div class="item-field">
+        <label class="item-label">ราคา/ชิ้น / Price</label>
+        <input type="number" id="price-${id}" value="${defSell}" min="0" oninput="calcTotals()" />
+      </div>
+    </div>`;
   document.getElementById('itemsContainer').appendChild(row);
   calcTotals();
 }
@@ -622,6 +628,7 @@ function onColorChange(id) {
 }
 function setFrame(id, frame) {
   const row=document.getElementById(`item-${id}`);
+  row.dataset.frame = frame;
   row.querySelectorAll('.frame-btn').forEach(b=>b.classList.remove('active'));
   row.querySelector(`.frame-btn.${frame.toLowerCase()}`).classList.add('active');
   document.getElementById(`colorWrap-${id}`).className=`color-wrap ${frame.toLowerCase()}`;
@@ -630,12 +637,10 @@ function setFrame(id, frame) {
   calcTotals();
 }
 function removeItem(id) { document.getElementById(`item-${id}`)?.remove(); calcTotals(); }
-function getSelectedFrame(id) { return document.getElementById(`item-${id}`)?.querySelector('.frame-btn.active')?.textContent||'OR'; }
+function getSelectedFrame(id) { return document.getElementById(`item-${id}`)?.dataset.frame || 'OR'; }
 
 function toggleSwapFields() {
-  const isOpen = document.getElementById('swapToggle').checked;
-  document.getElementById('swapFields').classList.toggle('open', isOpen);
-  if (isOpen) populateSwapInOptions();
+  document.getElementById('swapFields').classList.toggle('open', document.getElementById('swapToggle').checked);
 }
 
 function calcTotals() {
@@ -651,9 +656,6 @@ function calcTotals() {
   document.getElementById('subtotal').textContent='฿'+Math.round(sub).toLocaleString('th-TH');
   document.getElementById('discountDisplay').textContent=disc>0?'-฿'+Math.round(disc).toLocaleString('th-TH'):'฿0';
   document.getElementById('netTotal').textContent='฿'+Math.round(net).toLocaleString('th-TH');
-  // Keep the swap destination dropdown in sync with the current cart
-  // whenever items/colors change, but only while the swap panel is open.
-  if (document.getElementById('swapToggle')?.checked) populateSwapInOptions();
 }
 
 async function submitSale() {
@@ -671,19 +673,8 @@ async function submitSale() {
   });
   if (!valid||!items.length) { showToast('กรุณาเลือกสินค้าให้ครบ','error'); return; }
   if (!document.getElementById('saleDate').value) { showToast('กรุณาเลือกวันที่','error'); return; }
-
   const hasSwap=document.getElementById('swapToggle').checked;
   const swapOut=hasSwap ? document.getElementById('swapOutSku').value : '';
-  const swapIn =hasSwap ? document.getElementById('swapInSku').value  : '';
-
-  // Guard against the original bug: a swap without a destination SKU
-  // would only write OUT (source) and silently skip the IN — which is
-  // exactly what caused MM-LB / MM-RP to go negative. Block it here.
-  if (hasSwap && swapOut && !swapIn) {
-    showToast('กรุณาเลือก "สลับเข้าสี (ปลายทาง)" ด้วย ไม่งั้น stock จะติดลบ','error');
-    return;
-  }
-
   const payload={
     date:document.getElementById('saleDate').value,
     customer:document.getElementById('customer').value.trim(),
@@ -694,13 +685,7 @@ async function submitSale() {
     discount_pct:parseFloat(document.getElementById('discountPct').value)||0,
     discount_thb:parseFloat(document.getElementById('discountThb').value)||0,
     items,
-    swap: hasSwap&&swapOut ? {
-      out_sku:swapOut,
-      out_qty:parseFloat(document.getElementById('swapOutQty').value)||1,
-      in_sku:swapIn,
-      in_qty:parseFloat(document.getElementById('swapInQty').value)||1,
-      note:document.getElementById('swapNote').value
-    } : null
+    swap: hasSwap&&swapOut ? { out_sku:swapOut, out_qty:parseFloat(document.getElementById('swapOutQty').value)||1, note:document.getElementById('swapNote').value } : null
   };
   const btn=document.getElementById('submitBtn');
   btn.disabled=true; btn.classList.add('loading'); btn.childNodes[0].textContent='กำลังบันทึก...';
@@ -709,7 +694,7 @@ async function submitSale() {
     document.getElementById('saleForm').style.display='none';
     document.getElementById('successOverlay').classList.add('show');
     document.getElementById('successTitle').textContent='บันทึกสำเร็จ!';
-    document.getElementById('successMsg').textContent=`${items.length} รายการ${hasSwap&&swapOut?' + บันทึกสลับเบาะ (OUT+IN)':''} เข้า Google Sheet แล้ว`;
+    document.getElementById('successMsg').textContent=`${items.length} รายการ${hasSwap&&swapOut?' + บันทึกสลับเบาะ':''} เข้า Google Sheet แล้ว`;
   } catch(e) {
     showToast('เชื่อมต่อไม่ได้','error');
     btn.disabled=false; btn.classList.remove('loading'); btn.childNodes[0].textContent='บันทึกลง Google Sheet';
@@ -751,11 +736,6 @@ function resetForm() {
     ['cusType','channel','useSegment'].forEach(id=>document.getElementById(id).value='');
     document.getElementById('swapToggle').checked=false;
     document.getElementById('swapFields').classList.remove('open');
-    document.getElementById('swapOutSku').value='';
-    document.getElementById('swapOutQty').value=1;
-    document.getElementById('swapInSku').value='';
-    document.getElementById('swapInQty').value=1;
-    document.getElementById('swapNote').value='';
     document.getElementById('saleDate').value=today;
     const btn=document.getElementById('submitBtn');
     btn.disabled=false; btn.classList.remove('loading'); btn.childNodes[0].textContent='บันทึกลง Google Sheet';
