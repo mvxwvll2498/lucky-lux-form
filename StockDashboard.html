@@ -65,16 +65,43 @@ body {
 .cbox.low .num { color: var(--low-text); }
 .cbox.ok  .num { color: var(--ok-text); }
 
-/* Filter chips — big tap targets */
-.filters { display: flex; gap: 9px; margin-bottom: 16px; flex-wrap: wrap; }
+/* Filter buttons — 4 big colored buttons, 2×2 */
+.filters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
 .chip-btn {
-  flex: 1 1 auto; min-height: 58px; min-width: 100px;
-  border: 2px solid var(--border-dark); background: var(--surface);
-  border-radius: 999px; font-family: inherit; font-size: 19px; font-weight: 700;
-  color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 62px;
+  border: 3px solid var(--border-dark); background: var(--surface);
+  border-radius: var(--radius); font-family: inherit; font-size: 20px; font-weight: 700;
+  color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
 }
-.chip-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 .chip-btn:active { transform: scale(0.98); }
+.chip-btn .n { font-size: 15px; font-weight: 700; opacity: .85; }
+/* colored per status */
+.chip-btn.f-ready { border-color: var(--ok-bd);  color: var(--ok-text); }
+.chip-btn.f-ready.active { background: var(--ok-text);  border-color: var(--ok-text);  color: #fff; }
+.chip-btn.f-low   { border-color: var(--low-bd); color: var(--low-text); }
+.chip-btn.f-low.active   { background: var(--low-text); border-color: var(--low-text); color: #fff; }
+.chip-btn.f-out   { border-color: var(--out-bd); color: var(--out-text); }
+.chip-btn.f-out.active   { background: var(--out-text); border-color: var(--out-text); color: #fff; }
+.chip-btn.f-all   { border-color: var(--border-dark); color: var(--text); }
+.chip-btn.f-all.active   { background: var(--accent);   border-color: var(--accent);   color: #fff; }
+
+/* Search box — big, type Thai colour names */
+.search {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+  background: var(--surface); border: 3px solid var(--border-dark);
+  border-radius: var(--radius); padding: 4px 14px;
+}
+.search .ic { font-size: 24px; }
+.search input {
+  flex: 1; border: none; outline: none; background: transparent;
+  font-family: inherit; font-size: 21px; font-weight: 600; color: var(--text);
+  min-height: 54px; min-width: 0;
+}
+.search input::placeholder { color: var(--text-dim); font-weight: 500; }
+.search .qclear {
+  border: none; background: var(--surface2); color: var(--text-mid);
+  width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer; flex-shrink: 0;
+}
 
 /* Group headers */
 .grp-hd {
@@ -89,14 +116,22 @@ body {
 .grp-hd.mid { background: #eaf2fb;        color: #1a4e7a;        border: 2px solid #a9cdee;        display: block; }
 .grp-hd.lo  { background: var(--low-bg); color: var(--low-text); border: 2px solid var(--low-bd); display: block; }
 
-/* Item rows — large & clear */
+/* Item rows — large & clear, with left status strip */
 .item {
   background: var(--surface); border: 2px solid var(--border);
-  border-radius: var(--radius); padding: 16px; margin-bottom: 11px;
-  display: flex; align-items: center; gap: 14px;
+  border-left: 12px solid var(--ok-bd);              /* แถบสถานะด้านซ้าย */
+  border-radius: var(--radius); padding: 15px 16px; margin-bottom: 11px;
+  display: flex; align-items: center; gap: 13px;
 }
-.item.is-out { border-color: var(--out-bd); background: #fff7f6; }
-.item.is-low { border-color: var(--low-bd); background: #fffdf3; }
+.item.is-ok  { border-left-color: var(--ok-bd); }
+.item.is-low { border-left-color: var(--low-bd); background: #fffdf3; }
+.item.is-out { border-left-color: var(--out-bd); background: #fff7f6; }
+/* real colour swatch circle */
+.swatch {
+  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid rgba(0,0,0,0.18);
+  box-shadow: inset 0 -3px 5px rgba(0,0,0,0.12);
+}
 .item .info { flex: 1; min-width: 0; }
 .item .nm { font-size: 22px; font-weight: 700; line-height: 1.2; }
 .item .sub { font-size: 16px; color: var(--text-mid); margin-top: 3px; font-weight: 500; }
@@ -165,9 +200,17 @@ body {
     </div>
 
     <div class="filters">
-      <button class="chip-btn active" data-f="all"   onclick="setFilter('all', this)">ทั้งหมด</button>
-      <button class="chip-btn"        data-f="avail" onclick="setFilter('avail', this)">✓ มีของ</button>
-      <button class="chip-btn"        data-f="need"  onclick="setFilter('need', this)">ต้องเติม</button>
+      <button class="chip-btn f-ready active" data-f="ready" onclick="setFilter('ready', this)">✅ พร้อมขาย</button>
+      <button class="chip-btn f-low"          data-f="low"   onclick="setFilter('low', this)">⚠️ ใกล้หมด</button>
+      <button class="chip-btn f-out"          data-f="out"   onclick="setFilter('out', this)">⛔ หมดแล้ว</button>
+      <button class="chip-btn f-all"          data-f="all"   onclick="setFilter('all', this)">📋 ทั้งหมด</button>
+    </div>
+
+    <div class="search">
+      <span class="ic">🔍</span>
+      <input id="q" type="search" inputmode="search" autocomplete="off"
+             placeholder="ค้นหาสี เช่น เทา เขียว…" oninput="onSearch()">
+      <button class="qclear" id="qclear" onclick="clearSearch()" style="display:none">✕</button>
     </div>
 
     <div id="list"></div>
@@ -195,10 +238,44 @@ var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw3e3kYjf4oVArwcacaryW
 })();
 
 var LOW_THRESHOLD  = 3;        // qty 1–3 = ใกล้หมด (matches Stock Summary formula)
-var HIGH_THRESHOLD = 10;       // qty > 10 = สต๊อกเยอะ (grouped separately in "มีของ" view)
+var HIGH_THRESHOLD = 10;       // qty > 10 = สต๊อกเยอะ (grouped in "พร้อมขาย" view)
 var _data = null;
-var _filter = "all";
+var _filter = "ready";         // เปิดมาโชว์ "พร้อมขาย" ก่อน
+var _query = "";               // ข้อความค้นหาสี
 var _cb = 0;
+
+// ── แปลงชื่อสี (ไทย/อังกฤษ) → สีจริงสำหรับวงกลม swatch ──────────────
+function swatchColor(name) {
+  var s = String(name || "").toLowerCase();
+  var rules = [
+    [["ดำ", "black"],                                   "#2b2b2b"],
+    [["off white", "ขาว", "white"],                     "#f2efe6"],
+    [["เทา", "grey", "gray", "cloud"],                  "#9aa0a6"],
+    [["บานเย็น"],                                       "#d6357f"],
+    [["ชมพู", "pink", "rose", "กุหลาบ"],                "#ec6f9c"],
+    [["ม่วง", "purple", "มะปราง"],                      "#8e5aa8"],
+    [["milk tea"],                                      "#d8b184"],
+    [["milk choc", "choc", "ช็อก"],                     "#6f4a35"],
+    [["milk green"],                                    "#b7d9ac"],
+    [["mustard"],                                       "#d4a017"],
+    [["caramel", "coffee", "กาแฟ"],                     "#7a4a2b"],
+    [["beige", "light brown"],                          "#cbb08a"],
+    [["น้ำตาล", "brown", "stone", "หนังวัว", "ไม้"],    "#8b5a2b"],
+    [["ส้ม", "orange", "แสด", "อิฐ"],                   "#e8743b"],
+    [["แดง", "red", "มะเมี่ยว"],                        "#d33628"],
+    [["เหลือง", "yellow", "mellow", "ไพร"],             "#f0c419"],
+    [["เทอควอยซ์", "turquoise", "อมเขียว"],             "#1fb6ac"],
+    [["olive", "มะกอก", "กากี", "ขี้ม้า", "หัวเป็ด",
+      "lemon", "leaf", "เขียว", "green"],               "#5a9e3f"],
+    [["sapphire", "ocean", "คราม", "sea", "ฟ้า", "blue"], "#3f86d6"]
+  ];
+  for (var i = 0; i < rules.length; i++) {
+    for (var j = 0; j < rules[i][0].length; j++) {
+      if (s.indexOf(rules[i][0][j]) >= 0) return rules[i][1];
+    }
+  }
+  return "#b39a7d"; // fallback (tan)
+}
 
 function jsonp(timeoutMs) {
   return new Promise(function (resolve, reject) {
@@ -243,7 +320,25 @@ function fail(msg) {
 
 function setFilter(f, el) {
   _filter = f;
+  // tapping a filter clears any active search
+  _query = "";
+  var q = document.getElementById("q"); if (q) q.value = "";
+  document.getElementById("qclear").style.display = "none";
   document.querySelectorAll(".chip-btn").forEach(function (b){ b.classList.toggle("active", b === el); });
+  if (_data) render();
+}
+
+function onSearch() {
+  var el = document.getElementById("q");
+  _query = (el.value || "").trim();
+  document.getElementById("qclear").style.display = _query ? "" : "none";
+  if (_data) render();
+}
+
+function clearSearch() {
+  _query = "";
+  var el = document.getElementById("q"); if (el) { el.value = ""; el.focus(); }
+  document.getElementById("qclear").style.display = "none";
   if (_data) render();
 }
 
@@ -269,28 +364,49 @@ function render() {
     banner.innerHTML = '<div class="big">✓ ครบ</div><div class="msg">สต๊อกเพียงพอทุกรายการ</div>';
   }
 
-  // Apply filter
-  var shown;
-  if (_filter === "need") {
-    shown = items.filter(function (it) { return statusOf(it.qty) !== "ok"; });      // หมด + ใกล้หมด
-  } else if (_filter === "avail") {
-    shown = items.filter(function (it) { return (Number(it.qty) || 0) > 0; });       // SKU ที่ยังมีของ
-  } else {
-    shown = items.slice();                                                           // ทั้งหมด
+  var listEl = document.getElementById("list");
+
+  // ── ค้นหา: พิมพ์ชื่อสี → ค้นทุกสถานะ เรียงจำนวนมาก → น้อย ──────────
+  if (_query) {
+    var q = _query.toLowerCase();
+    var hits = items.filter(function (it) {
+      return ((it.color || "") + " " + (it.name || "") + " " + (it.id || ""))
+             .toLowerCase().indexOf(q) >= 0;
+    }).sort(function (a, b) { return (Number(b.qty) || 0) - (Number(a.qty) || 0); });
+
+    if (!hits.length) {
+      listEl.innerHTML = '<div class="none">🔍 ไม่พบสี “' + esc(_query) + '”</div>';
+    } else {
+      listEl.innerHTML =
+        '<div class="grp-hd hi">🔍 ผลค้นหา “' + esc(_query) + '” (' + hits.length + ')</div>' +
+        hits.map(itemHtml).join("");
+    }
+    finishRender();
+    return;
   }
 
-  var listEl = document.getElementById("list");
+  // ── ปุ่มกรอง ─────────────────────────────────────────────────────
+  var shown;
+  if (_filter === "ready")     shown = items.filter(function (it) { return statusOf(it.qty) === "ok"; });
+  else if (_filter === "low")  shown = items.filter(function (it) { return statusOf(it.qty) === "low"; });
+  else if (_filter === "out")  shown = items.filter(function (it) { return statusOf(it.qty) === "out"; });
+  else                         shown = items.slice(); // all
 
   if (!shown.length) {
     listEl.innerHTML = '<div class="none">' +
-      (_filter === "need"  ? "🎉 ไม่มีรายการที่ต้องเติม"
-     : _filter === "avail" ? "ยังไม่มี SKU ที่มีของ"
+      (_filter === "ready" ? "ยังไม่มีสินค้าพร้อมขาย"
+     : _filter === "low"   ? "🎉 ไม่มีสินค้าใกล้หมด"
+     : _filter === "out"   ? "🎉 ไม่มีสินค้าหมด"
      :                       "ยังไม่มีข้อมูลสต๊อก") + '</div>';
-  } else if (_filter === "avail") {
-    // ── "มีของ" view: group by stock level, sort จำนวนมาก → น้อย ──
+  } else if (_filter === "ready") {
+    // "พร้อมขาย": จัดกลุ่มตามระดับสต๊อก เรียงจำนวนมาก → น้อย
     listEl.innerHTML = renderByBand(shown);
+  } else if (_filter === "low" || _filter === "out") {
+    // รายการที่ต้องสนใจ: เรียงจำนวนน้อย → มาก (ด่วนสุดขึ้นก่อน)
+    shown.sort(function (a, b) { return (Number(a.qty) || 0) - (Number(b.qty) || 0); });
+    listEl.innerHTML = shown.map(itemHtml).join("");
   } else {
-    // Group by frame; within group show OUT → LOW → OK, then lowest qty first
+    // "ทั้งหมด": จัดกลุ่มตามเฟรม MM/OR/LUX (หมด/ใกล้หมดขึ้นก่อน)
     var rank = { out: 0, low: 1, ok: 2 };
     var html = "";
     FRAME_ORDER.forEach(function (fr) {
@@ -306,6 +422,11 @@ function render() {
     });
     listEl.innerHTML = html;
   }
+
+  finishRender();
+}
+
+function finishRender() {
 
   var when = _data.updated ? new Date(_data.updated) : new Date();
   document.getElementById("stamp").textContent =
@@ -339,10 +460,12 @@ function itemHtml(it) {
   var st = statusOf(it.qty);
   var fr = frameCls(it.frame);
   var q  = Number(it.qty) || 0;
-  var pill = st === "out" ? '<span class="pill out">หมด</span>'
+  var pill = st === "out" ? '<span class="pill out">หมดแล้ว</span>'
            : st === "low" ? '<span class="pill low">ใกล้หมด</span>'
-           :                '<span class="pill ok">มีของ</span>';
+           :                '<span class="pill ok">พร้อมขาย</span>';
+  var sw = swatchColor(it.color || it.name);
   return '<div class="item is-' + st + '">' +
+    '<span class="swatch" style="background:' + sw + '"></span>' +
     '<div class="info">' +
       '<div class="nm">' + esc(it.color || it.name || it.id) + '</div>' +
       (it.name && it.color ? '<div class="sub">' + esc(it.name) + '</div>' : '') +
