@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#7a5c44">
+<title>ยอดขาย — all good</title>
+<meta property="og:title" content="ยอดขาย — all good">
+<meta property="og:description" content="Lucky & Lux — สรุปยอดขาย กำไร สินค้าขายดี">
+<meta property="og:type" content="website">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { color-scheme: light only; }
+
+:root {
+  --bg: #f0ede8; --surface: #ffffff; --surface2: #f7f4f0;
+  --border: #d8d2c8; --border-dark: #b0a898;
+  --text: #1a1510; --text-mid: #6b5f52; --text-dim: #a09080;
+  --mm: #d4edda; --mm-text: #1a5c2e; --mm-border: #7dc898;
+  --or: #fff3cd; --or-text: #7a4f00; --or-border: #f0c040;
+  --lux: #fde8d8; --lux-text: #8c3010; --lux-border: #f0905c;
+  --green: #1e7e3e; --green-bg: #d4edda;
+  --red: #c0392b; --red-bg: #fde8e6;
+  --accent: #7a5c44; --accent2: #c36f48;
+  --radius: 14px; --radius-sm: 9px;
+}
+
+body {
+  font-family: 'Sarabun', sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; padding: 1.1rem 0.9rem 4rem;
+  font-size: 18px; line-height: 1.55;
+}
+.wrap { max-width: 620px; margin: 0 auto; }
+
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 1rem;
+}
+.app-header h1 { font-size: 23px; font-weight: 700; line-height: 1.15; }
+.app-header h1 small {
+  display: block; font-size: 12.5px; color: var(--text-mid); font-weight: 400;
+  margin-top: 3px; font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.03em;
+}
+.refresh-btn {
+  border: 1px solid var(--border); background: var(--surface);
+  border-radius: var(--radius-sm); padding: 10px 14px; cursor: pointer;
+  font-family: 'Sarabun', sans-serif; font-size: 15px; font-weight: 600;
+  color: var(--text); white-space: nowrap; display: flex; align-items: center; gap: 6px;
+}
+.refresh-btn:active { background: var(--surface2); }
+
+/* Date filter */
+.filter {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px; margin-bottom: 1rem;
+}
+.filter .fld { display: flex; flex-direction: column; gap: 3px; }
+.filter label { font-size: 12.5px; color: var(--text-mid); font-weight: 600; }
+.filter input[type=date] {
+  font-family: 'Sarabun', sans-serif; font-size: 16px; padding: 9px 10px;
+  border: 1px solid var(--border-dark); border-radius: var(--radius-sm);
+  background: var(--surface2); color: var(--text); min-width: 130px;
+}
+.filter .apply {
+  border: none; background: var(--accent); color: #fff;
+  border-radius: var(--radius-sm); padding: 11px 16px; cursor: pointer;
+  font-family: 'Sarabun', sans-serif; font-size: 15px; font-weight: 700;
+}
+.filter .apply:active { background: var(--accent2); }
+.filter .clear {
+  border: 1px solid var(--border-dark); background: var(--surface);
+  color: var(--text-mid); border-radius: var(--radius-sm);
+  padding: 11px 14px; cursor: pointer; font-size: 15px; font-weight: 600;
+}
+
+/* KPI grid */
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 1.2rem; }
+.kpi {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 15px;
+}
+.kpi.hero { grid-column: 1 / -1; background: linear-gradient(135deg,#fff,#f7f2ec); border-color: var(--border-dark); }
+.kpi .lbl { font-size: 13px; color: var(--text-mid); font-weight: 600; margin-bottom: 4px; }
+.kpi .val { font-size: 26px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; letter-spacing: -0.02em; }
+.kpi.hero .val { font-size: 34px; color: var(--accent); }
+.kpi .val.green { color: var(--green); }
+.kpi .sub { font-size: 12.5px; color: var(--text-dim); margin-top: 2px; }
+
+/* Section */
+.section { margin-bottom: 1.4rem; }
+.section > h2 {
+  font-size: 17px; font-weight: 700; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section > h2 .count { font-size: 13px; color: var(--text-dim); font-weight: 500; font-family: 'IBM Plex Mono', monospace; }
+
+/* Product list */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.prow {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center;
+  padding: 12px 14px; border-bottom: 1px solid var(--border);
+}
+.prow:last-child { border-bottom: none; }
+.chip {
+  font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600;
+  padding: 4px 8px; border-radius: 7px; white-space: nowrap; border: 1px solid transparent;
+}
+.chip.MM  { background: var(--mm);  color: var(--mm-text);  border-color: var(--mm-border); }
+.chip.OR  { background: var(--or);  color: var(--or-text);  border-color: var(--or-border); }
+.chip.LUX { background: var(--lux); color: var(--lux-text); border-color: var(--lux-border); }
+.chip.none{ background: var(--surface2); color: var(--text-dim); border-color: var(--border); }
+.pname { min-width: 0; }
+.pname .n { font-size: 15.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pname .c { font-size: 12.5px; color: var(--text-mid); }
+.pnum { text-align: right; white-space: nowrap; }
+.pnum .rev { font-size: 16px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
+.pnum .u  { font-size: 12.5px; color: var(--text-dim); }
+
+/* Bars (channel / customer type) */
+.bar-row { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+.bar-row:last-child { border-bottom: none; }
+.bar-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; gap: 8px; }
+.bar-top .name { font-size: 15.5px; font-weight: 600; }
+.bar-top .amt { font-size: 15px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; }
+.bar-track { height: 9px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 6px; }
+.bar-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; font-family: 'IBM Plex Mono', monospace; }
+
+/* States */
+.state { text-align: center; padding: 3rem 1rem; color: var(--text-mid); }
+.state .spin { width: 34px; height: 34px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; margin: 0 auto 14px; animation: sp 0.8s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.err { background: var(--red-bg); color: var(--red); border: 1px solid #f3b6ae; border-radius: var(--radius); padding: 16px; font-size: 15px; }
+.foot { text-align: center; font-size: 12px; color: var(--text-dim); margin-top: 1.5rem; font-family: 'IBM Plex Mono', monospace; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="app-header">
+    <h1>ยอดขาย <small id="rangeLine">all good • Lucky &amp; Lux</small></h1>
+    <button class="refresh-btn" id="refreshBtn" onclick="load()">↻ รีเฟรช</button>
+  </div>
+
+  <div class="filter">
+    <div class="fld"><label for="from">ตั้งแต่วันที่</label><input type="date" id="from"></div>
+    <div class="fld"><label for="to">ถึงวันที่</label><input type="date" id="to"></div>
+    <button class="apply" onclick="load()">ดูยอด</button>
+    <button class="clear" onclick="clearFilter()">ทั้งหมด</button>
+  </div>
+
+  <div id="loading" class="state"><div class="spin"></div>กำลังโหลดยอดขาย…</div>
+  <div id="error" class="state hidden"></div>
+
+  <div id="content" class="hidden">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="section">
+      <h2>🏆 สินค้าขายดี <span class="count" id="prodCount"></span></h2>
+      <div class="card" id="prodList"></div>
+    </div>
+
+    <div class="section">
+      <h2>🛒 ช่องทางการขาย</h2>
+      <div class="card" id="channelList"></div>
+    </div>
+
+    <div class="section">
+      <h2>👥 ประเภทลูกค้า</h2>
+      <div class="card" id="custList"></div>
+    </div>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+/* ────────────────────────────────────────────────────────────────
+   SaleDashboard — all good / Lucky & Lux  (pairs with Apps Script v2.7)
+   Data via JSONP (?action=sales&callback=…) so it works cross-origin
+   and on iOS Safari without CORS / third-party-cookie issues.
+   If you ever change the web-app URL, update SCRIPT_URL below (or open
+   this page with ?exec=<new /exec url>).
+──────────────────────────────────────────────────────────────── */
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw3e3kYjf4oVArwcacaryWeC7GGkwtz4XN2EDEi5_1RckYorwsv0kdDX5dVzaVZcsa4/exec";
+
+// Allow override via ?exec= on the dashboard URL
+(function () {
+  var m = location.search.match(/[?&]exec=([^&]+)/);
+  if (m) SCRIPT_URL = decodeURIComponent(m[1]);
+})();
+
+var _cb = 0;
+function jsonp(params, timeoutMs) {
+  return new Promise(function (resolve, reject) {
+    var name = "__sales_cb_" + (++_cb) + "_" + Date.now();
+    var s = document.createElement("script");
+    var done = false;
+    var timer = setTimeout(function () {
+      if (done) return; done = true;
+      cleanup(); reject(new Error("หมดเวลาเชื่อมต่อ (timeout)"));
+    }, timeoutMs || 20000);
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[name];
+      if (s.parentNode) s.parentNode.removeChild(s);
+    }
+    window[name] = function (data) {
+      if (done) return; done = true;
+      cleanup(); resolve(data);
+    };
+    var url = SCRIPT_URL + (SCRIPT_URL.indexOf("?") >= 0 ? "&" : "?")
+            + "action=sales&callback=" + name + params;
+    s.src = url;
+    s.onerror = function () { if (done) return; done = true; cleanup(); reject(new Error("โหลดข้อมูลไม่สำเร็จ")); };
+    document.head.appendChild(s);
+  });
+}
+
+function baht(n) {
+  n = Number(n) || 0;
+  return "฿" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  });
+}
+function frameClass(f) { return (f === "MM" || f === "OR" || f === "LUX") ? f : "none"; }
+
+function show(id) {
+  ["loading", "error", "content"].forEach(function (x) {
+    document.getElementById(x).classList.toggle("hidden", x !== id);
+  });
+}
+
+function clearFilter() {
+  document.getElementById("from").value = "";
+  document.getElementById("to").value = "";
+  load();
+}
+
+function load() {
+  show("loading");
+  document.getElementById("refreshBtn").disabled = true;
+
+  var from = document.getElementById("from").value;
+  var to   = document.getElementById("to").value;
+  var p = "";
+  if (from) p += "&from=" + encodeURIComponent(from);
+  if (to)   p += "&to="   + encodeURIComponent(to);
+
+  jsonp(p).then(function (data) {
+    document.getElementById("refreshBtn").disabled = false;
+    if (!data || !data.success) {
+      return fail((data && data.error) || "เกิดข้อผิดพลาด");
+    }
+    render(data);
+  }).catch(function (err) {
+    document.getElementById("refreshBtn").disabled = false;
+    fail(err.message || String(err));
+  });
+}
+
+function fail(msg) {
+  document.getElementById("error").innerHTML =
+    '<div class="err">⚠️ ' + esc(msg) +
+    '<br><br><button class="refresh-btn" onclick="load()">ลองใหม่</button></div>';
+  show("error");
+}
+
+function render(data) {
+  var k = data.kpis || {};
+  var kpiHtml =
+    kpi("hero", "ยอดขายสุทธิ", baht(k.netSales), (k.orders || 0) + " ออเดอร์ • " + (k.units || 0) + " ชิ้น") +
+    kpi("", "กำไรขั้นต้น", baht(k.grossProfit), "", "green") +
+    kpi("", "อัตรากำไร", (k.margin != null ? k.margin.toFixed(1) : "0") + "%", "") +
+    kpi("", "ต้นทุนรวม", baht(k.totalCost), "") +
+    kpi("", "เฉลี่ย/ออเดอร์", baht(k.avgOrder), "");
+  document.getElementById("kpis").innerHTML = kpiHtml;
+
+  // Best sellers
+  var prods = data.byProduct || [];
+  document.getElementById("prodCount").textContent = prods.length + " รายการ";
+  document.getElementById("prodList").innerHTML = prods.length
+    ? prods.map(function (p) {
+        return '<div class="prow">' +
+          '<span class="chip ' + frameClass(p.frame) + '">' + esc(p.id) + '</span>' +
+          '<div class="pname"><div class="n">' + esc(p.name || p.id) + '</div>' +
+          '<div class="c">' + esc(p.color || "") + '</div></div>' +
+          '<div class="pnum"><div class="rev">' + baht(p.revenue) + '</div>' +
+          '<div class="u">' + (p.units || 0) + ' ชิ้น • กำไร ' + baht(p.profit) + '</div></div>' +
+        '</div>';
+      }).join("")
+    : emptyRow();
+
+  // Channels
+  renderBars("channelList", data.byChannel || [], function (c) { return c.channel; });
+  // Customer types
+  renderBars("custList", data.byCustomerType || [], function (c) { return c.type; });
+
+  document.getElementById("rangeLine").innerHTML =
+    (data.range && (data.range.from || data.range.to))
+      ? esc(data.range.from || "…") + " → " + esc(data.range.to || "…")
+      : "all good • Lucky &amp; Lux";
+
+  var when = data.updated ? new Date(data.updated) : new Date();
+  document.getElementById("foot").textContent =
+    "อัปเดตล่าสุด " + when.toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" });
+
+  show("content");
+}
+
+function kpi(cls, lbl, val, sub, valCls) {
+  return '<div class="kpi ' + cls + '">' +
+    '<div class="lbl">' + esc(lbl) + '</div>' +
+    '<div class="val ' + (valCls || "") + '">' + esc(val) + '</div>' +
+    (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') +
+  '</div>';
+}
+
+function renderBars(elId, rows, nameFn) {
+  var el = document.getElementById(elId);
+  if (!rows.length) { el.innerHTML = emptyRow(); return; }
+  var max = Math.max.apply(null, rows.map(function (r) { return Number(r.revenue) || 0; })) || 1;
+  el.innerHTML = rows.map(function (r) {
+    var pct = Math.max(3, Math.round((Number(r.revenue) || 0) / max * 100));
+    var meta = (r.units || 0) + " ชิ้น • " + (r.orders || 0) + " ออเดอร์" +
+               (r.profit != null ? " • กำไร " + baht(r.profit) : "");
+    return '<div class="bar-row">' +
+      '<div class="bar-top"><span class="name">' + esc(nameFn(r)) + '</span>' +
+      '<span class="amt">' + baht(r.revenue) + '</span></div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="bar-meta">' + esc(meta) + '</div>' +
+    '</div>';
+  }).join("");
+}
+
+function emptyRow() {
+  return '<div class="prow" style="justify-content:center;color:var(--text-dim);grid-template-columns:1fr;text-align:center">ยังไม่มีข้อมูลในช่วงนี้</div>';
+}
+
+load();
+</script>
+</body>
+</html>

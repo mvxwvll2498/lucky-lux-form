@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#7a5c44">
+<title>เช็คสต๊อก — all good</title>
+<meta property="og:title" content="เช็คสต๊อก — all good">
+<meta property="og:description" content="Lucky & Lux — สต๊อกสด อัปเดตแบบเรียลไทม์">
+<meta property="og:type" content="website">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { color-scheme: light only; -webkit-text-size-adjust: 100%; }
+
+:root {
+  --bg: #f0ede8; --surface: #ffffff; --surface2: #f6f2ec;
+  --border: #d3ccbf; --border-dark: #b0a898;
+  --text: #17120c; --text-mid: #5c5145;
+  --accent: #7a5c44; --accent2: #c36f48;
+  --mm: #d4edda; --mm-text: #145a2b; --mm-border: #7dc898;
+  --or: #fff2c9; --or-text: #6d4600; --or-border: #eebe3c;
+  --lux: #fbe1cf; --lux-text: #8a2f0f; --lux-border: #ee8a52;
+  --ok-bg: #dff3e4; --ok-text: #14692f; --ok-bd:#8fce9f;
+  --low-bg: #fff2cf; --low-text: #7a4d00; --low-bd:#f0c341;
+  --out-bg: #fde0dc; --out-text: #b32414; --out-bd:#f0a89f;
+  --radius: 16px; --radius-sm: 12px;
+}
+
+body {
+  font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; padding: 14px 12px 90px;
+  font-size: 21px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 640px; margin: 0 auto; }
+
+/* Header */
+.hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.hd h1 { font-size: 30px; font-weight: 700; line-height: 1.1; }
+.hd h1 span { display: block; font-size: 15px; color: var(--text-mid); font-weight: 500; margin-top: 4px; }
+
+/* Big summary banner */
+.banner {
+  border-radius: var(--radius); padding: 20px 18px; margin-bottom: 16px;
+  border: 2px solid; text-align: center;
+}
+.banner.need { background: var(--out-bg); border-color: var(--out-bd); }
+.banner.good { background: var(--ok-bg);  border-color: var(--ok-bd); }
+.banner .big { font-size: 40px; font-weight: 700; line-height: 1.05; }
+.banner.need .big { color: var(--out-text); }
+.banner.good .big { color: var(--ok-text); }
+.banner .msg { font-size: 20px; font-weight: 600; margin-top: 6px; }
+.banner.need .msg { color: var(--out-text); }
+.banner.good .msg { color: var(--ok-text); }
+
+/* Count row */
+.counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.cbox { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius-sm); padding: 14px 8px; text-align: center; }
+.cbox .num { font-size: 32px; font-weight: 700; line-height: 1; }
+.cbox .cap { font-size: 15px; font-weight: 600; color: var(--text-mid); margin-top: 5px; }
+.cbox.out .num { color: var(--out-text); }
+.cbox.low .num { color: var(--low-text); }
+.cbox.ok  .num { color: var(--ok-text); }
+
+/* Filter chips — big tap targets */
+.filters { display: flex; gap: 9px; margin-bottom: 16px; flex-wrap: wrap; }
+.chip-btn {
+  flex: 1 1 auto; min-height: 58px; min-width: 100px;
+  border: 2px solid var(--border-dark); background: var(--surface);
+  border-radius: 999px; font-family: inherit; font-size: 19px; font-weight: 700;
+  color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.chip-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip-btn:active { transform: scale(0.98); }
+
+/* Group headers */
+.grp-hd {
+  font-size: 20px; font-weight: 700; margin: 20px 0 10px; padding: 8px 14px;
+  border-radius: var(--radius-sm); display: inline-block;
+}
+.grp-hd.MM  { background: var(--mm);  color: var(--mm-text);  border: 2px solid var(--mm-border); }
+.grp-hd.OR  { background: var(--or);  color: var(--or-text);  border: 2px solid var(--or-border); }
+.grp-hd.LUX { background: var(--lux); color: var(--lux-text); border: 2px solid var(--lux-border); }
+/* Stock-level band headers (มีของ view) */
+.grp-hd.hi  { background: var(--ok-bg);  color: var(--ok-text);  border: 2px solid var(--ok-bd);  display: block; }
+.grp-hd.mid { background: #eaf2fb;        color: #1a4e7a;        border: 2px solid #a9cdee;        display: block; }
+.grp-hd.lo  { background: var(--low-bg); color: var(--low-text); border: 2px solid var(--low-bd); display: block; }
+
+/* Item rows — large & clear */
+.item {
+  background: var(--surface); border: 2px solid var(--border);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 11px;
+  display: flex; align-items: center; gap: 14px;
+}
+.item.is-out { border-color: var(--out-bd); background: #fff7f6; }
+.item.is-low { border-color: var(--low-bd); background: #fffdf3; }
+.item .info { flex: 1; min-width: 0; }
+.item .nm { font-size: 22px; font-weight: 700; line-height: 1.2; }
+.item .sub { font-size: 16px; color: var(--text-mid); margin-top: 3px; font-weight: 500; }
+.item .sku {
+  display: inline-block; font-size: 15px; font-weight: 700; padding: 2px 9px;
+  border-radius: 8px; margin-top: 6px; letter-spacing: 0.02em;
+}
+.item .sku.MM  { background: var(--mm);  color: var(--mm-text); }
+.item .sku.OR  { background: var(--or);  color: var(--or-text); }
+.item .sku.LUX { background: var(--lux); color: var(--lux-text); }
+
+/* Right side: qty + status */
+.qwrap { text-align: center; flex-shrink: 0; min-width: 96px; }
+.qty { font-size: 40px; font-weight: 700; line-height: 1; }
+.qty .u { display: block; font-size: 14px; font-weight: 600; color: var(--text-mid); margin-top: 2px; }
+.pill {
+  display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 999px;
+  font-size: 16px; font-weight: 700; border: 2px solid; white-space: nowrap;
+}
+.pill.ok  { background: var(--ok-bg);  color: var(--ok-text);  border-color: var(--ok-bd); }
+.pill.low { background: var(--low-bg); color: var(--low-text); border-color: var(--low-bd); }
+.pill.out { background: var(--out-bg); color: var(--out-text); border-color: var(--out-bd); }
+.is-out .qty { color: var(--out-text); }
+.is-low .qty { color: var(--low-text); }
+
+/* States */
+.state { text-align: center; padding: 60px 16px; color: var(--text-mid); font-size: 20px; font-weight: 600; }
+.spin { width: 46px; height: 46px; border: 5px solid var(--border); border-top-color: var(--accent); border-radius: 50%; margin: 0 auto 18px; animation: sp .8s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.err { background: var(--out-bg); color: var(--out-text); border: 2px solid var(--out-bd); border-radius: var(--radius); padding: 22px; font-size: 19px; font-weight: 600; }
+.none { text-align: center; padding: 40px 16px; color: var(--text-mid); font-size: 19px; font-weight: 600; }
+
+/* Bottom refresh bar — always reachable with thumb */
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(240,237,232,0.96); border-top: 2px solid var(--border); backdrop-filter: blur(6px);
+}
+.bar .row { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.refresh {
+  flex: 1; min-height: 60px; border: none; background: var(--accent); color: #fff;
+  border-radius: var(--radius); font-family: inherit; font-size: 22px; font-weight: 700; cursor: pointer;
+}
+.refresh:active { background: var(--accent2); }
+.refresh:disabled { opacity: .6; }
+.stamp { font-size: 14px; color: var(--text-mid); white-space: nowrap; font-weight: 600; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hd">
+    <h1>เช็คสต๊อก <span>all good • Lucky &amp; Lux</span></h1>
+  </div>
+
+  <div id="loading" class="state"><div class="spin"></div>กำลังโหลดข้อมูล…</div>
+  <div id="error" class="state hidden"></div>
+
+  <div id="content" class="hidden">
+    <div id="banner"></div>
+
+    <div class="counts">
+      <div class="cbox out"><div class="num" id="cOut">0</div><div class="cap">⛔ หมด</div></div>
+      <div class="cbox low"><div class="num" id="cLow">0</div><div class="cap">⚠️ ใกล้หมด</div></div>
+      <div class="cbox ok"><div class="num" id="cOk">0</div><div class="cap">✓ มีของ</div></div>
+    </div>
+
+    <div class="filters">
+      <button class="chip-btn active" data-f="all"   onclick="setFilter('all', this)">ทั้งหมด</button>
+      <button class="chip-btn"        data-f="avail" onclick="setFilter('avail', this)">✓ มีของ</button>
+      <button class="chip-btn"        data-f="need"  onclick="setFilter('need', this)">ต้องเติม</button>
+    </div>
+
+    <div id="list"></div>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="row">
+    <button class="refresh" id="refreshBtn" onclick="load()">↻ โหลดใหม่</button>
+    <span class="stamp" id="stamp"></span>
+  </div>
+</div>
+
+<script>
+/* ────────────────────────────────────────────────────────────────
+   StockDashboard — all good / Lucky & Lux  (pairs with Apps Script v2.7)
+   Big-text, high-contrast, Android + elderly oriented.
+   Data via JSONP (?action=stock&callback=…) — no CORS / cookie issues.
+   If the web-app URL changes, update SCRIPT_URL (or open with ?exec=<url>).
+──────────────────────────────────────────────────────────────── */
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw3e3kYjf4oVArwcacaryWeC7GGkwtz4XN2EDEi5_1RckYorwsv0kdDX5dVzaVZcsa4/exec";
+(function () {
+  var m = location.search.match(/[?&]exec=([^&]+)/);
+  if (m) SCRIPT_URL = decodeURIComponent(m[1]);
+})();
+
+var LOW_THRESHOLD  = 3;        // qty 1–3 = ใกล้หมด (matches Stock Summary formula)
+var HIGH_THRESHOLD = 10;       // qty > 10 = สต๊อกเยอะ (grouped separately in "มีของ" view)
+var _data = null;
+var _filter = "all";
+var _cb = 0;
+
+function jsonp(timeoutMs) {
+  return new Promise(function (resolve, reject) {
+    var name = "__stock_cb_" + (++_cb) + "_" + Date.now();
+    var s = document.createElement("script");
+    var done = false;
+    var timer = setTimeout(function () {
+      if (done) return; done = true; cleanup(); reject(new Error("หมดเวลาเชื่อมต่อ ลองใหม่อีกครั้ง"));
+    }, timeoutMs || 20000);
+    function cleanup() { clearTimeout(timer); delete window[name]; if (s.parentNode) s.parentNode.removeChild(s); }
+    window[name] = function (data) { if (done) return; done = true; cleanup(); resolve(data); };
+    s.src = SCRIPT_URL + (SCRIPT_URL.indexOf("?") >= 0 ? "&" : "?") + "action=stock&callback=" + name;
+    s.onerror = function () { if (done) return; done = true; cleanup(); reject(new Error("โหลดข้อมูลไม่สำเร็จ")); };
+    document.head.appendChild(s);
+  });
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  });
+}
+function frameCls(f) { return (f === "MM" || f === "OR" || f === "LUX") ? f : "OR"; }
+function statusOf(qty) { qty = Number(qty) || 0; return qty <= 0 ? "out" : (qty <= LOW_THRESHOLD ? "low" : "ok"); }
+function show(id) { ["loading","error","content"].forEach(function (x){ document.getElementById(x).classList.toggle("hidden", x !== id); }); }
+
+function load() {
+  show("loading");
+  var btn = document.getElementById("refreshBtn"); btn.disabled = true;
+  jsonp().then(function (data) {
+    btn.disabled = false;
+    if (!data || !data.success) return fail((data && data.error) || "เกิดข้อผิดพลาด");
+    _data = data; render();
+  }).catch(function (err) { btn.disabled = false; fail(err.message || String(err)); });
+}
+
+function fail(msg) {
+  document.getElementById("error").innerHTML =
+    '<div class="err">⚠️ ' + esc(msg) + '</div>';
+  show("error");
+}
+
+function setFilter(f, el) {
+  _filter = f;
+  document.querySelectorAll(".chip-btn").forEach(function (b){ b.classList.toggle("active", b === el); });
+  if (_data) render();
+}
+
+var FRAME_LABEL = { MM: "🪑 Lucky MM", OR: "🪑 Lucky OR", LUX: "🛋️ Lux" };
+var FRAME_ORDER = ["MM", "OR", "LUX"];
+
+function render() {
+  var items = (_data.items || []).filter(function (it) { return it.id && it.frame; });
+
+  var out = 0, low = 0, ok = 0;
+  items.forEach(function (it) { var s = statusOf(it.qty); if (s==="out") out++; else if (s==="low") low++; else ok++; });
+  document.getElementById("cOut").textContent = out;
+  document.getElementById("cLow").textContent = low;
+  document.getElementById("cOk").textContent  = ok;
+
+  var need = out + low;
+  var banner = document.getElementById("banner");
+  if (need > 0) {
+    banner.className = "banner need";
+    banner.innerHTML = '<div class="big">' + need + ' รายการ</div><div class="msg">ต้องเติมสต๊อก (หมด/ใกล้หมด)</div>';
+  } else {
+    banner.className = "banner good";
+    banner.innerHTML = '<div class="big">✓ ครบ</div><div class="msg">สต๊อกเพียงพอทุกรายการ</div>';
+  }
+
+  // Apply filter
+  var shown;
+  if (_filter === "need") {
+    shown = items.filter(function (it) { return statusOf(it.qty) !== "ok"; });      // หมด + ใกล้หมด
+  } else if (_filter === "avail") {
+    shown = items.filter(function (it) { return (Number(it.qty) || 0) > 0; });       // SKU ที่ยังมีของ
+  } else {
+    shown = items.slice();                                                           // ทั้งหมด
+  }
+
+  var listEl = document.getElementById("list");
+
+  if (!shown.length) {
+    listEl.innerHTML = '<div class="none">' +
+      (_filter === "need"  ? "🎉 ไม่มีรายการที่ต้องเติม"
+     : _filter === "avail" ? "ยังไม่มี SKU ที่มีของ"
+     :                       "ยังไม่มีข้อมูลสต๊อก") + '</div>';
+  } else if (_filter === "avail") {
+    // ── "มีของ" view: group by stock level, sort จำนวนมาก → น้อย ──
+    listEl.innerHTML = renderByBand(shown);
+  } else {
+    // Group by frame; within group show OUT → LOW → OK, then lowest qty first
+    var rank = { out: 0, low: 1, ok: 2 };
+    var html = "";
+    FRAME_ORDER.forEach(function (fr) {
+      var grp = shown.filter(function (it) { return frameCls(it.frame) === fr; });
+      if (!grp.length) return;
+      grp.sort(function (a, b) {
+        var ra = rank[statusOf(a.qty)], rb = rank[statusOf(b.qty)];
+        if (ra !== rb) return ra - rb;
+        return (Number(a.qty)||0) - (Number(b.qty)||0);
+      });
+      html += '<div class="grp-hd ' + fr + '">' + FRAME_LABEL[fr] + ' (' + grp.length + ')</div>';
+      grp.forEach(function (it) { html += itemHtml(it); });
+    });
+    listEl.innerHTML = html;
+  }
+
+  var when = _data.updated ? new Date(_data.updated) : new Date();
+  document.getElementById("stamp").textContent =
+    "อัปเดต " + when.toLocaleString("th-TH", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+
+  show("content");
+}
+
+// "มีของ" view — split into stock-level bands, each sorted qty มาก → น้อย
+function renderByBand(list) {
+  var bands = [
+    { cls: "hi",  label: "🟢 สต๊อกเยอะ — มากกว่า " + HIGH_THRESHOLD + " ชิ้น",
+      test: function (q) { return q > HIGH_THRESHOLD; } },
+    { cls: "mid", label: "🔵 ปานกลาง — " + (LOW_THRESHOLD + 1) + "–" + HIGH_THRESHOLD + " ชิ้น",
+      test: function (q) { return q > LOW_THRESHOLD && q <= HIGH_THRESHOLD; } },
+    { cls: "lo",  label: "🟡 ใกล้หมด — 1–" + LOW_THRESHOLD + " ชิ้น",
+      test: function (q) { return q >= 1 && q <= LOW_THRESHOLD; } }
+  ];
+  var html = "";
+  bands.forEach(function (b) {
+    var grp = list.filter(function (it) { return b.test(Number(it.qty) || 0); });
+    if (!grp.length) return;
+    grp.sort(function (a, c) { return (Number(c.qty) || 0) - (Number(a.qty) || 0); }); // มาก → น้อย
+    html += '<div class="grp-hd ' + b.cls + '">' + b.label + ' (' + grp.length + ')</div>';
+    grp.forEach(function (it) { html += itemHtml(it); });
+  });
+  return html;
+}
+
+function itemHtml(it) {
+  var st = statusOf(it.qty);
+  var fr = frameCls(it.frame);
+  var q  = Number(it.qty) || 0;
+  var pill = st === "out" ? '<span class="pill out">หมด</span>'
+           : st === "low" ? '<span class="pill low">ใกล้หมด</span>'
+           :                '<span class="pill ok">มีของ</span>';
+  return '<div class="item is-' + st + '">' +
+    '<div class="info">' +
+      '<div class="nm">' + esc(it.color || it.name || it.id) + '</div>' +
+      (it.name && it.color ? '<div class="sub">' + esc(it.name) + '</div>' : '') +
+      '<span class="sku ' + fr + '">' + esc(it.id) + '</span>' +
+    '</div>' +
+    '<div class="qwrap">' +
+      '<div class="qty">' + q + '<span class="u">ชิ้น</span></div>' +
+      pill +
+    '</div>' +
+  '</div>';
+}
+
+load();
+</script>
+</body>
+</html>
