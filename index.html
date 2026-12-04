@@ -23,6 +23,7 @@ html { color-scheme: light only; }
   --mm: #d4edda; --mm-text: #1a5c2e; --mm-border: #7dc898;
   --or: #fff3cd; --or-text: #7a4f00; --or-border: #f0c040;
   --lux: #fde8d8; --lux-text: #8c3010; --lux-border: #f0905c;
+  --sp: #e3ecfa; --sp-text: #1f3f7a; --sp-border: #7fa3dc;
   --accent: #1a1510;
   --green: #1e7e3e; --green-bg: #d4edda;
   --red: #c0392b; --red-bg: #fde8e6;
@@ -183,11 +184,13 @@ textarea { resize: vertical; min-height: 80px; }
 .frame-btn.mm.active  { background: var(--mm);  border-color: var(--mm-border);  color: var(--mm-text); }
 .frame-btn.or.active  { background: var(--or);  border-color: var(--or-border);  color: var(--or-text); }
 .frame-btn.lux.active { background: var(--lux); border-color: var(--lux-border); color: var(--lux-text); }
+.frame-btn.sp.active  { background: var(--sp);  border-color: var(--sp-border);  color: var(--sp-text); }
 
 .color-wrap select { font-size: 19px; padding: 15px 12px; }
 .color-wrap.mm select  { border-color: var(--mm-border);  background: #f0faf3; }
 .color-wrap.or select  { border-color: var(--or-border);  background: #fffbf0; }
 .color-wrap.lux select { border-color: var(--lux-border); background: #fff5f0; }
+.color-wrap.sp select  { border-color: var(--sp-border);  background: #f3f7fd; }
 
 .qty-price-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .item-row input[type="number"] {
@@ -506,9 +509,10 @@ textarea { resize: vertical; min-height: 80px; }
 </div>
 
 <script>
-let PRODUCTS = { MM:[], OR:[], LUX:[] };
+const FRAMES = ['MM','OR','SP','LUX'];
+let PRODUCTS = { MM:[], OR:[], SP:[], LUX:[] };
 let itemCount = 0;
-const DEFAULT_PRICE = { MM:1950, OR:1950, LUX:2750 };
+const DEFAULT_PRICE = { MM:1950, OR:1950, SP:2250, LUX:2750 };
 let currentTab = 'sale';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -538,8 +542,8 @@ function updateStatus(state, count) {
   if (state==='loading') { dot.className='dot loading'; text.textContent='กำลังโหลด...'; badge.innerHTML=''; }
   else if (state==='connected') {
     dot.className='dot connected'; text.textContent='เชื่อมแล้ว';
-    const t=(count.MM||0)+(count.OR||0)+(count.LUX||0);
-    badge.innerHTML=`<span class="prod-badge loaded">MM:${count.MM} OR:${count.OR} LUX:${count.LUX} — ${t} สี</span>`;
+    const t=FRAMES.reduce((a,f)=>a+(count[f]||0),0);
+    badge.innerHTML=`<span class="prod-badge loaded">${FRAMES.map(f=>`${f}:${count[f]||0}`).join(' ')} — ${t} สี</span>`;
   } else if (state==='error') { dot.className='dot error'; text.textContent='โหลดไม่ได้'; badge.innerHTML='<span class="prod-badge" style="color:var(--red)">ตรวจสอบ URL</span>'; }
   else { dot.className='dot'; text.textContent='ตั้งค่า'; badge.innerHTML=''; }
 }
@@ -554,10 +558,12 @@ async function loadProducts() {
     const data = await res.json();
     if (data.success && data.products) {
       PRODUCTS = data.products;
-      updateStatus('connected', { MM:PRODUCTS.MM.length, OR:PRODUCTS.OR.length, LUX:PRODUCTS.LUX.length });
+      FRAMES.forEach(f => { if (!Array.isArray(PRODUCTS[f])) PRODUCTS[f] = []; });
+      const counts = {}; FRAMES.forEach(f => counts[f] = PRODUCTS[f].length);
+      updateStatus('connected', counts);
       document.getElementById('itemsContainer').innerHTML=''; itemCount=0;
       addItem('OR'); populateSwapSelects();
-      showToast(`โหลดสำเร็จ — ${PRODUCTS.MM.length+PRODUCTS.OR.length+PRODUCTS.LUX.length} สี`, 'success');
+      showToast(`โหลดสำเร็จ — ${FRAMES.reduce((a,f)=>a+PRODUCTS[f].length,0)} สี`, 'success');
       document.getElementById('configPanel').classList.remove('open');
     } else throw new Error('invalid');
   } catch(e) {
@@ -567,7 +573,7 @@ async function loadProducts() {
 }
 
 function populateSwapSelects() {
-  const all = [...PRODUCTS.MM,...PRODUCTS.OR,...PRODUCTS.LUX];
+  const all = FRAMES.flatMap(f => PRODUCTS[f]||[]);
   const opts = '<option value="">— เลือก SKU —</option>' + all.map(p=>`<option value="${p.id}">${p.id} — ${p.color}</option>`).join('');
   ['swapOutSku','swapInSku','swapOnlyOut','swapOnlyIn'].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=opts; });
 }
@@ -592,6 +598,7 @@ function addItem(frame='OR') {
           <div class="frame-btns">
             <button type="button" class="frame-btn mm ${frame==='MM'?'active':''}" onclick="setFrame(${id},'MM')">MM</button>
             <button type="button" class="frame-btn or ${frame==='OR'?'active':''}" onclick="setFrame(${id},'OR')">OR</button>
+            <button type="button" class="frame-btn sp ${frame==='SP'?'active':''}" onclick="setFrame(${id},'SP')">SP</button>
           </div>
         </div>
         <div class="frame-group">
