@@ -7,10 +7,10 @@
 <meta name="theme-color" content="#7a5c44">
 <title>ยอดขาย — all good</title>
 <meta property="og:title" content="ยอดขาย — all good">
-<meta property="og:description" content="Lucky & Lux — สรุปยอดขาย กำไร สินค้าขายดี">
+<meta property="og:description" content="Lucky & Lux — สรุปยอดขาย กำไร ลูกค้า สินค้าขายดี">
 <meta property="og:type" content="website">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { color-scheme: light only; }
@@ -22,8 +22,10 @@ html { color-scheme: light only; }
   --mm: #d4edda; --mm-text: #1a5c2e; --mm-border: #7dc898;
   --or: #fff3cd; --or-text: #7a4f00; --or-border: #f0c040;
   --lux: #fde8d8; --lux-text: #8c3010; --lux-border: #f0905c;
+  --sp: #e3ecf7; --sp-text: #1f4a7a; --sp-border: #8fb3dc;
   --green: #1e7e3e; --green-bg: #d4edda;
   --red: #c0392b; --red-bg: #fde8e6;
+  --amber: #8a5a00; --amber-bg: #fff4d6;
   --accent: #7a5c44; --accent2: #c36f48;
   --radius: 14px; --radius-sm: 9px;
 }
@@ -35,11 +37,9 @@ body {
   font-size: 18px; line-height: 1.55;
 }
 .wrap { max-width: 620px; margin: 0 auto; }
+.mono { font-family: 'IBM Plex Mono', monospace; }
 
-.app-header {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; margin-bottom: 1rem;
-}
+.app-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 0.9rem; }
 .app-header h1 { font-size: 23px; font-weight: 700; line-height: 1.15; }
 .app-header h1 small {
   display: block; font-size: 12.5px; color: var(--text-mid); font-weight: 400;
@@ -49,84 +49,133 @@ body {
   border: 1px solid var(--border); background: var(--surface);
   border-radius: var(--radius-sm); padding: 10px 14px; cursor: pointer;
   font-family: 'Sarabun', sans-serif; font-size: 15px; font-weight: 600;
-  color: var(--text); white-space: nowrap; display: flex; align-items: center; gap: 6px;
+  color: var(--text); white-space: nowrap;
 }
 .refresh-btn:active { background: var(--surface2); }
 
-/* Date filter */
+/* Range presets + custom dates */
+.presets { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 8px; scrollbar-width: none; }
+.presets::-webkit-scrollbar { display: none; }
+.preset {
+  flex: none; border: 1px solid var(--border); background: var(--surface);
+  border-radius: 999px; padding: 7px 14px; font-family: 'Sarabun', sans-serif;
+  font-size: 14.5px; font-weight: 600; color: var(--text-mid); cursor: pointer;
+}
+.preset.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .filter {
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px;
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 12px; margin-bottom: 1rem;
+  border-radius: var(--radius); padding: 10px 12px; margin-bottom: 1rem;
 }
-.filter .fld { display: flex; flex-direction: column; gap: 3px; }
+.filter .fld { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 120px; }
 .filter label { font-size: 12.5px; color: var(--text-mid); font-weight: 600; }
 .filter input[type=date] {
-  font-family: 'Sarabun', sans-serif; font-size: 16px; padding: 9px 10px;
+  font-family: 'Sarabun', sans-serif; font-size: 16px; padding: 8px 10px;
   border: 1px solid var(--border-dark); border-radius: var(--radius-sm);
-  background: var(--surface2); color: var(--text); min-width: 130px;
+  background: var(--surface2); color: var(--text); width: 100%;
 }
 .filter .apply {
   border: none; background: var(--accent); color: #fff;
-  border-radius: var(--radius-sm); padding: 11px 16px; cursor: pointer;
+  border-radius: var(--radius-sm); padding: 10px 16px; cursor: pointer;
   font-family: 'Sarabun', sans-serif; font-size: 15px; font-weight: 700;
 }
-.filter .apply:active { background: var(--accent2); }
-.filter .clear {
-  border: 1px solid var(--border-dark); background: var(--surface);
-  color: var(--text-mid); border-radius: var(--radius-sm);
-  padding: 11px 14px; cursor: pointer; font-size: 15px; font-weight: 600;
+
+/* Insight box */
+.insights {
+  background: #fffaf3; border: 1px solid #ecd9c3; border-radius: var(--radius);
+  padding: 12px 14px; margin-bottom: 1rem;
 }
+.insights h3 { font-size: 14px; color: var(--accent); font-weight: 700; margin-bottom: 6px; letter-spacing: .02em; }
+.insights ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.insights li { font-size: 15px; line-height: 1.45; display: flex; gap: 8px; }
+.insights li .ic { flex: none; width: 20px; text-align: center; }
+.insights b { font-weight: 700; }
 
 /* KPI grid */
 .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 1.2rem; }
-.kpi {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 14px 15px;
-}
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 14px; }
 .kpi.hero { grid-column: 1 / -1; background: linear-gradient(135deg,#fff,#f7f2ec); border-color: var(--border-dark); }
-.kpi .lbl { font-size: 13px; color: var(--text-mid); font-weight: 600; margin-bottom: 4px; }
-.kpi .val { font-size: 26px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; letter-spacing: -0.02em; }
+.kpi .lbl { font-size: 13px; color: var(--text-mid); font-weight: 600; margin-bottom: 3px; }
+.kpi .val { font-size: 24px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; letter-spacing: -0.02em; line-height: 1.2; }
 .kpi.hero .val { font-size: 34px; color: var(--accent); }
 .kpi .val.green { color: var(--green); }
-.kpi .sub { font-size: 12.5px; color: var(--text-dim); margin-top: 2px; }
+.kpi .sub { font-size: 12.5px; color: var(--text-dim); margin-top: 3px; }
+.delta { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 1px 7px; border-radius: 6px; margin-top: 4px; font-family: 'IBM Plex Mono', monospace; }
+.delta.up { background: var(--green-bg); color: var(--green); }
+.delta.down { background: var(--red-bg); color: var(--red); }
+.delta.flat { background: var(--surface2); color: var(--text-mid); }
+.delta-note { font-size: 11.5px; color: var(--text-dim); margin-left: 4px; }
 
 /* Section */
 .section { margin-bottom: 1.4rem; }
-.section > h2 {
-  font-size: 17px; font-weight: 700; margin-bottom: 10px;
-  display: flex; align-items: center; gap: 8px;
-}
+.section > h2 { font-size: 17px; font-weight: 700; margin-bottom: 9px; display: flex; align-items: baseline; gap: 8px; }
 .section > h2 .count { font-size: 13px; color: var(--text-dim); font-weight: 500; font-family: 'IBM Plex Mono', monospace; }
-
-/* Product list */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-.prow {
-  display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center;
-  padding: 12px 14px; border-bottom: 1px solid var(--border);
+.more-btn {
+  display: block; width: 100%; border: none; border-top: 1px solid var(--border);
+  background: var(--surface2); padding: 11px; font-family: 'Sarabun', sans-serif;
+  font-size: 14.5px; font-weight: 600; color: var(--accent); cursor: pointer;
 }
-.prow:last-child { border-bottom: none; }
+
+/* Trend chart */
+.trend { padding: 14px 12px 10px; }
+.trend-bars { display: flex; align-items: flex-end; gap: 5px; height: 130px; }
+.tb { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.tb .v { font-size: 10.5px; color: var(--text-mid); font-family: 'IBM Plex Mono', monospace; margin-bottom: 3px; white-space: nowrap; }
+.tb .b { width: 100%; max-width: 38px; background: #e4d6c8; border-radius: 5px 5px 2px 2px; min-height: 3px; }
+.tb.in .b { background: linear-gradient(180deg, var(--accent2), var(--accent)); }
+.tb.cur .b { outline: 2px dashed var(--accent2); outline-offset: 1px; }
+.trend-lbls { display: flex; gap: 5px; margin-top: 5px; }
+.trend-lbls span { flex: 1; text-align: center; font-size: 11.5px; color: var(--text-mid); }
+.trend-note { font-size: 12px; color: var(--text-dim); margin-top: 8px; text-align: center; }
+
+/* Orders / customers */
+.orow { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+.orow:last-child { border-bottom: none; }
+.otop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.oname { font-size: 16px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oname.anon { color: var(--text-dim); font-weight: 600; }
+.oamt { font-size: 16px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; }
+.ometa { font-size: 12.5px; color: var(--text-mid); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.ometa .dot { color: var(--border-dark); }
+.tag { font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 6px; white-space: nowrap; }
+.tag.new { background: #e7f1ff; color: #1f4a7a; }
+.tag.reg { background: var(--green-bg); color: var(--green); }
+.tag.ws  { background: #efe6ff; color: #5a2f99; }
+.tag.warn { background: var(--amber-bg); color: var(--amber); }
+.oitems { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+
 .chip {
-  font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600;
-  padding: 4px 8px; border-radius: 7px; white-space: nowrap; border: 1px solid transparent;
+  font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 600;
+  padding: 3px 7px; border-radius: 7px; white-space: nowrap; border: 1px solid transparent;
 }
 .chip.MM  { background: var(--mm);  color: var(--mm-text);  border-color: var(--mm-border); }
 .chip.OR  { background: var(--or);  color: var(--or-text);  border-color: var(--or-border); }
 .chip.LUX { background: var(--lux); color: var(--lux-text); border-color: var(--lux-border); }
+.chip.SP  { background: var(--sp);  color: var(--sp-text);  border-color: var(--sp-border); }
 .chip.none{ background: var(--surface2); color: var(--text-dim); border-color: var(--border); }
+
+/* Product list */
+.prow { display: grid; grid-template-columns: 22px auto 1fr auto; gap: 10px; align-items: center; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+.prow:last-child { border-bottom: none; }
+.rank { font-size: 13px; color: var(--text-dim); font-family: 'IBM Plex Mono', monospace; text-align: right; }
 .pname { min-width: 0; }
-.pname .n { font-size: 15.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pname .n { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pname .c { font-size: 12.5px; color: var(--text-mid); }
 .pnum { text-align: right; white-space: nowrap; }
-.pnum .rev { font-size: 16px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
-.pnum .u  { font-size: 12.5px; color: var(--text-dim); }
+.pnum .rev { font-size: 15.5px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
+.pnum .u  { font-size: 12px; color: var(--text-dim); }
 
-/* Bars (channel / customer type) */
-.bar-row { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+/* Bars */
+.tabs { display: flex; gap: 6px; margin-bottom: 9px; flex-wrap: wrap; }
+.tab { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 6px 12px; font-family: 'Sarabun', sans-serif; font-size: 14px; font-weight: 600; color: var(--text-mid); cursor: pointer; }
+.tab.on { background: var(--text); border-color: var(--text); color: #fff; }
+.bar-row { padding: 10px 14px; border-bottom: 1px solid var(--border); }
 .bar-row:last-child { border-bottom: none; }
-.bar-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; gap: 8px; }
-.bar-top .name { font-size: 15.5px; font-weight: 600; }
+.bar-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; gap: 8px; }
+.bar-top .name { font-size: 15px; font-weight: 600; }
 .bar-top .amt { font-size: 15px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; }
+.bar-top .amt small { font-size: 12px; color: var(--text-dim); font-weight: 500; margin-left: 4px; }
 .bar-track { height: 9px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
 .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 6px; }
 .bar-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; font-family: 'IBM Plex Mono', monospace; }
@@ -136,6 +185,8 @@ body {
 .state .spin { width: 34px; height: 34px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; margin: 0 auto 14px; animation: sp 0.8s linear infinite; }
 @keyframes sp { to { transform: rotate(360deg); } }
 .err { background: var(--red-bg); color: var(--red); border: 1px solid #f3b6ae; border-radius: var(--radius); padding: 16px; font-size: 15px; }
+.banner { background: var(--amber-bg); color: var(--amber); border: 1px solid #efd58f; border-radius: var(--radius); padding: 11px 14px; font-size: 14px; margin-bottom: 1rem; }
+.empty { padding: 16px; text-align: center; color: var(--text-dim); font-size: 15px; }
 .foot { text-align: center; font-size: 12px; color: var(--text-dim); margin-top: 1.5rem; font-family: 'IBM Plex Mono', monospace; }
 .hidden { display: none !important; }
 </style>
@@ -148,18 +199,47 @@ body {
     <button class="refresh-btn" id="refreshBtn" onclick="load()">↻ รีเฟรช</button>
   </div>
 
+  <div class="presets" id="presets">
+    <button class="preset" data-p="7d">7 วัน</button>
+    <button class="preset" data-p="30d">30 วัน</button>
+    <button class="preset" data-p="mtd">เดือนนี้</button>
+    <button class="preset" data-p="lm">เดือนที่แล้ว</button>
+    <button class="preset" data-p="90d">3 เดือน</button>
+    <button class="preset on" data-p="all">ทั้งหมด</button>
+  </div>
   <div class="filter">
     <div class="fld"><label for="from">ตั้งแต่วันที่</label><input type="date" id="from"></div>
     <div class="fld"><label for="to">ถึงวันที่</label><input type="date" id="to"></div>
-    <button class="apply" onclick="load()">ดูยอด</button>
-    <button class="clear" onclick="clearFilter()">ทั้งหมด</button>
+    <button class="apply" onclick="applyCustom()">ดูยอด</button>
   </div>
 
   <div id="loading" class="state"><div class="spin"></div>กำลังโหลดยอดขาย…</div>
   <div id="error" class="state hidden"></div>
 
   <div id="content" class="hidden">
+    <div id="banner" class="banner hidden"></div>
+
+    <div class="insights hidden" id="insightBox">
+      <h3>💡 สรุปให้</h3>
+      <ul id="insights"></ul>
+    </div>
+
     <div class="kpis" id="kpis"></div>
+
+    <div class="section rich">
+      <h2>📈 ยอดขายรายเดือน</h2>
+      <div class="card trend" id="trend"></div>
+    </div>
+
+    <div class="section rich">
+      <h2>🧾 ลูกค้าล่าสุด <span class="count" id="recentCount"></span></h2>
+      <div class="card" id="recentList"></div>
+    </div>
+
+    <div class="section rich">
+      <h2>👑 ลูกค้าซื้อเยอะสุด <span class="count" id="topCustCount"></span></h2>
+      <div class="card" id="topCustList"></div>
+    </div>
 
     <div class="section">
       <h2>🏆 สินค้าขายดี <span class="count" id="prodCount"></span></h2>
@@ -167,13 +247,14 @@ body {
     </div>
 
     <div class="section">
-      <h2>🛒 ช่องทางการขาย</h2>
-      <div class="card" id="channelList"></div>
-    </div>
-
-    <div class="section">
-      <h2>👥 ประเภทลูกค้า</h2>
-      <div class="card" id="custList"></div>
+      <h2>📊 ขายผ่านไหน / ใครซื้อ</h2>
+      <div class="tabs" id="mixTabs">
+        <button class="tab on" data-t="channel">ช่องทาง</button>
+        <button class="tab rich" data-t="segment">ใช้ที่ไหน</button>
+        <button class="tab" data-t="type">ลูกค้าใหม่/ประจำ</button>
+        <button class="tab rich" data-t="frame">รุ่นขา</button>
+      </div>
+      <div class="card" id="mixList"></div>
     </div>
   </div>
 
@@ -182,168 +263,516 @@ body {
 
 <script>
 /* ────────────────────────────────────────────────────────────────
-   SaleDashboard — all good / Lucky & Lux  (pairs with Apps Script v2.7)
-   Data via JSONP (?action=sales&callback=…) so it works cross-origin
-   and on iOS Safari without CORS / third-party-cookie issues.
-   If you ever change the web-app URL, update SCRIPT_URL below (or open
-   this page with ?exec=<new /exec url>).
+   SaleDashboard v3 — all good / Lucky & Lux  (pairs with Apps Script v2.9)
+   • Rich mode: ?action=sales_rows&key=…  → raw rows, all insight computed here
+   • Fallback : ?action=sales             → old aggregates (no customers/trend)
+   Key: open once with ?key=<SALES_ROWS_KEY>; it is remembered on this device.
 ──────────────────────────────────────────────────────────────── */
 var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw3e3kYjf4oVArwcacaryWeC7GGkwtz4XN2EDEi5_1RckYorwsv0kdDX5dVzaVZcsa4/exec";
+var KEY_STORE = "allgood_sales_key";
 
-// Allow override via ?exec= on the dashboard URL
 (function () {
   var m = location.search.match(/[?&]exec=([^&]+)/);
   if (m) SCRIPT_URL = decodeURIComponent(m[1]);
+  var k = location.search.match(/[?&]key=([^&]+)/);
+  if (k) { try { localStorage.setItem(KEY_STORE, decodeURIComponent(k[1])); } catch (e) {} }
 })();
+function getKey() { try { return localStorage.getItem(KEY_STORE) || ""; } catch (e) { return ""; } }
 
 var _cb = 0;
-function jsonp(params, timeoutMs) {
+function jsonp(action, params, timeoutMs) {
   return new Promise(function (resolve, reject) {
     var name = "__sales_cb_" + (++_cb) + "_" + Date.now();
     var s = document.createElement("script");
     var done = false;
     var timer = setTimeout(function () {
-      if (done) return; done = true;
-      cleanup(); reject(new Error("หมดเวลาเชื่อมต่อ (timeout)"));
-    }, timeoutMs || 20000);
-    function cleanup() {
-      clearTimeout(timer);
-      delete window[name];
-      if (s.parentNode) s.parentNode.removeChild(s);
-    }
-    window[name] = function (data) {
-      if (done) return; done = true;
-      cleanup(); resolve(data);
-    };
-    var url = SCRIPT_URL + (SCRIPT_URL.indexOf("?") >= 0 ? "&" : "?")
-            + "action=sales&callback=" + name + params;
-    s.src = url;
+      if (done) return; done = true; cleanup(); reject(new Error("หมดเวลาเชื่อมต่อ (timeout)"));
+    }, timeoutMs || 25000);
+    function cleanup() { clearTimeout(timer); delete window[name]; if (s.parentNode) s.parentNode.removeChild(s); }
+    window[name] = function (data) { if (done) return; done = true; cleanup(); resolve(data); };
+    s.src = SCRIPT_URL + (SCRIPT_URL.indexOf("?") >= 0 ? "&" : "?") + "action=" + action + "&callback=" + name + (params || "");
     s.onerror = function () { if (done) return; done = true; cleanup(); reject(new Error("โหลดข้อมูลไม่สำเร็จ")); };
     document.head.appendChild(s);
   });
 }
 
-function baht(n) {
-  n = Number(n) || 0;
-  return "฿" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+/* ---------- helpers ---------- */
+var TH_MON = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+function baht(n) { return "฿" + (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: 0 }); }
+function bahtK(n) { n = Number(n) || 0; return n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, "") + "k" : String(Math.round(n)); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function frameClass(f) { return (f === "MM" || f === "OR" || f === "LUX" || f === "SP") ? f : "none"; }
+function pct(a, b) { return b ? a / b * 100 : 0; }
+function ymd(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+function parseD(s) { var p = String(s).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function addDays(s, n) { var d = parseD(s); d.setDate(d.getDate() + n); return ymd(d); }
+function daysBetween(a, b) { return Math.round((parseD(b) - parseD(a)) / 86400000); }
+function thDate(s) { if (!s) return ""; var d = parseD(s); return d.getDate() + " " + TH_MON[d.getMonth()]; }
+function ago(s) {
+  var n = daysBetween(s, TODAY);
+  if (n <= 0) return "วันนี้"; if (n === 1) return "เมื่อวาน";
+  if (n < 30) return n + " วันก่อน"; if (n < 365) return Math.floor(n / 30) + " เดือนก่อน";
+  return thDate(s);
 }
-function esc(s) {
-  return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-  });
-}
-function frameClass(f) { return (f === "MM" || f === "OR" || f === "LUX") ? f : "none"; }
+var TODAY = ymd(new Date());
 
-function show(id) {
-  ["loading", "error", "content"].forEach(function (x) {
-    document.getElementById(x).classList.toggle("hidden", x !== id);
-  });
-}
+var CH_LABEL = { "walk-in": "หน้าร้าน", "event": "ออกบูธ / Event", "online-shopee": "Shopee", "online-facebook": "Facebook",
+  "online-line": "LINE", "phone": "โทรสั่ง", "": "ไม่ระบุ", "ไม่ระบุ": "ไม่ระบุ" };
+function chKey(c) { return String(c || "").trim().toLowerCase(); }
+function chName(k) { return CH_LABEL[k] || k; }
+function segName(s) { s = String(s || "").trim(); return s ? s.split("|")[0].trim() : "ไม่ระบุ"; }
+function typeKey(t) { t = String(t || ""); return /ประจำ|regular/i.test(t) ? "reg" : /ส่ง|wholesale/i.test(t) ? "ws" : /ใหม่|new/i.test(t) ? "new" : ""; }
+var TYPE_NAME = { reg: "ลูกค้าประจำ", new: "ลูกค้าใหม่", ws: "ขายส่ง", "": "ไม่ระบุ" };
+function isAnon(n) { n = String(n || "").trim(); return !n || n === "ไม่ระบุ" || n === "-"; }
 
-function clearFilter() {
-  document.getElementById("from").value = "";
-  document.getElementById("to").value = "";
-  load();
-}
+/* ---------- state ---------- */
+var ROWS = null;        // raw rows (rich mode)
+var ORDERS = [];        // all orders (rich mode)
+var RANGE = { p: "all", from: "", to: "" };
+var MIX = "channel";
+var recentShown = 6, prodShown = 8;
 
-function load() {
-  show("loading");
-  document.getElementById("refreshBtn").disabled = true;
-
-  var from = document.getElementById("from").value;
-  var to   = document.getElementById("to").value;
-  var p = "";
-  if (from) p += "&from=" + encodeURIComponent(from);
-  if (to)   p += "&to="   + encodeURIComponent(to);
-
-  jsonp(p).then(function (data) {
-    document.getElementById("refreshBtn").disabled = false;
-    if (!data || !data.success) {
-      return fail((data && data.error) || "เกิดข้อผิดพลาด");
-    }
-    render(data);
-  }).catch(function (err) {
-    document.getElementById("refreshBtn").disabled = false;
-    fail(err.message || String(err));
-  });
-}
+function show(id) { ["loading", "error", "content"].forEach(function (x) { document.getElementById(x).classList.toggle("hidden", x !== id); }); }
 
 function fail(msg) {
-  document.getElementById("error").innerHTML =
-    '<div class="err">⚠️ ' + esc(msg) +
-    '<br><br><button class="refresh-btn" onclick="load()">ลองใหม่</button></div>';
+  document.getElementById("error").innerHTML = '<div class="err">⚠️ ' + esc(msg) + '<br><br><button class="refresh-btn" onclick="load()">ลองใหม่</button></div>';
   show("error");
 }
 
-function render(data) {
-  var k = data.kpis || {};
-  var kpiHtml =
-    kpi("hero", "ยอดขายสุทธิ", baht(k.netSales), (k.orders || 0) + " ออเดอร์ • " + (k.units || 0) + " ชิ้น") +
-    kpi("", "กำไรขั้นต้น", baht(k.grossProfit), "", "green") +
-    kpi("", "อัตรากำไร", (k.margin != null ? k.margin.toFixed(1) : "0") + "%", "") +
-    kpi("", "ต้นทุนรวม", baht(k.totalCost), "") +
-    kpi("", "เฉลี่ย/ออเดอร์", baht(k.avgOrder), "");
-  document.getElementById("kpis").innerHTML = kpiHtml;
+/* ---------- load ---------- */
+function load() {
+  show("loading");
+  var btn = document.getElementById("refreshBtn"); btn.disabled = true;
+  var key = getKey();
+  var rich = key ? jsonp("sales_rows", "&key=" + encodeURIComponent(key)) : Promise.reject(new Error("nokey"));
+  rich.then(function (data) {
+    if (!data || !data.success || !data.rows) throw new Error((data && data.error) || "bad");
+    ROWS = data.rows.map(function (r) {
+      return { o: r[0], d: r[1], id: r[2], name: r[3], frame: r[4], color: r[5], qty: +r[6] || 0,
+               net: +r[7] || 0, cost: +r[8] || 0, gp: +r[9] || 0, cust: String(r[10] || "").trim(),
+               type: typeKey(r[11]), ch: chKey(r[12]), seg: segName(r[13]), note: r[14] || "" };
+    }).filter(function (r) { return /^\d{4}-\d{2}-\d{2}$/.test(r.d); });
+    ORDERS = buildOrders(ROWS);
+    btn.disabled = false;
+    document.getElementById("banner").classList.add("hidden");
+    setRich(true);
+    renderRich(data.updated);
+  }).catch(function (err) {
+    // Fallback to the old aggregate endpoint
+    ROWS = null;
+    var why = err && err.message;
+    var p = "";
+    if (RANGE.from) p += "&from=" + encodeURIComponent(RANGE.from);
+    if (RANGE.to) p += "&to=" + encodeURIComponent(RANGE.to);
+    jsonp("sales", p).then(function (data) {
+      btn.disabled = false;
+      if (!data || !data.success) return fail((data && data.error) || "เกิดข้อผิดพลาด");
+      setRich(false);
+      var b = document.getElementById("banner");
+      b.innerHTML = why === "unauthorized"
+        ? "🔒 รหัสไม่ถูกต้อง — เปิดลิงก์ด้วย <b>?key=รหัส</b> ใหม่อีกครั้ง เพื่อดูลูกค้าและ insight"
+        : why === "nokey"
+          ? "🔒 ยังไม่ได้ใส่รหัส — เปิดลิงก์ด้วย <b>?key=รหัส</b> ครั้งเดียว เพื่อดูลูกค้าล่าสุด เทรนด์ และ insight"
+          : "ℹ️ ยังโหลดข้อมูลรายแถวไม่ได้ (Apps Script v2.9 deploy แล้วหรือยัง?) — ตอนนี้แสดงแบบสรุปก่อน";
+      b.classList.remove("hidden");
+      renderBasic(data);
+    }).catch(function (e2) { btn.disabled = false; fail(e2.message || String(e2)); });
+  });
+}
 
-  // Best sellers
-  var prods = data.byProduct || [];
-  document.getElementById("prodCount").textContent = prods.length + " รายการ";
-  document.getElementById("prodList").innerHTML = prods.length
-    ? prods.map(function (p) {
-        return '<div class="prow">' +
-          '<span class="chip ' + frameClass(p.frame) + '">' + esc(p.id) + '</span>' +
-          '<div class="pname"><div class="n">' + esc(p.name || p.id) + '</div>' +
-          '<div class="c">' + esc(p.color || "") + '</div></div>' +
-          '<div class="pnum"><div class="rev">' + baht(p.revenue) + '</div>' +
-          '<div class="u">' + (p.units || 0) + ' ชิ้น • กำไร ' + baht(p.profit) + '</div></div>' +
-        '</div>';
-      }).join("")
-    : emptyRow();
+function setRich(on) {
+  document.querySelectorAll(".rich").forEach(function (el) { el.classList.toggle("hidden", !on); });
+  if (!on && (MIX === "segment" || MIX === "frame")) setMix("channel", true);
+}
 
-  // Channels
-  renderBars("channelList", data.byChannel || [], function (c) { return c.channel; });
-  // Customer types
-  renderBars("custList", data.byCustomerType || [], function (c) { return c.type; });
+/* ---------- aggregation ---------- */
+function buildOrders(rows) {
+  var map = {}, list = [];
+  rows.forEach(function (r) {
+    var k = okey(r);
+    var o = map[k];
+    if (!o) {
+      o = map[k] = { no: r.o, d: r.d, cust: r.cust, type: r.type, ch: r.ch, seg: r.seg, net: 0, gp: 0, qty: 0, items: [], note: r.note };
+      list.push(o);
+    }
+    o.net += r.net; o.gp += r.gp; o.qty += r.qty;
+    if (!o.cust && r.cust) o.cust = r.cust;
+    o.items.push({ id: r.id, frame: r.frame, qty: r.qty });
+  });
+  list.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : (parseFloat(b.no) || 0) - (parseFloat(a.no) || 0); });
+  return list;
+}
 
-  document.getElementById("rangeLine").innerHTML =
-    (data.range && (data.range.from || data.range.to))
-      ? esc(data.range.from || "…") + " → " + esc(data.range.to || "…")
-      : "all good • Lucky &amp; Lux";
+function okey(r) { return r.o ? "#" + r.o : "d" + r.d + r.cust; }
+function inRange(d, f, t) { return (!f || d >= f) && (!t || d <= t); }
 
-  var when = data.updated ? new Date(data.updated) : new Date();
-  document.getElementById("foot").textContent =
-    "อัปเดตล่าสุด " + when.toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" });
+function summarize(rows) {
+  var s = { net: 0, cost: 0, gp: 0, units: 0, orders: {} };
+  rows.forEach(function (r) { s.net += r.net; s.cost += r.cost; s.gp += r.gp; s.units += r.qty; s.orders[okey(r)] = 1; });
+  s.nOrders = Object.keys(s.orders).length;
+  s.margin = pct(s.gp, s.net); s.aov = s.nOrders ? s.net / s.nOrders : 0;
+  return s;
+}
 
+function groupBy(rows, keyFn) {
+  var m = {};
+  rows.forEach(function (r) {
+    var k = keyFn(r); var g = m[k] || (m[k] = { key: k, net: 0, gp: 0, units: 0, ord: {} });
+    g.net += r.net; g.gp += r.gp; g.units += r.qty; g.ord[okey(r)] = 1;
+  });
+  return Object.keys(m).map(function (k) { var g = m[k]; g.orders = Object.keys(g.ord).length; return g; })
+    .sort(function (a, b) { return b.net - a.net; });
+}
+
+function custKey(n) { return String(n || "").trim().toLowerCase(); }
+
+/* ---------- range presets ---------- */
+function presetRange(p) {
+  var t = TODAY, d = parseD(t);
+  if (p === "7d") return { from: addDays(t, -6), to: t };
+  if (p === "30d") return { from: addDays(t, -29), to: t };
+  if (p === "90d") return { from: addDays(t, -89), to: t };
+  if (p === "mtd") return { from: ymd(new Date(d.getFullYear(), d.getMonth(), 1)), to: t };
+  if (p === "lm") return { from: ymd(new Date(d.getFullYear(), d.getMonth() - 1, 1)), to: ymd(new Date(d.getFullYear(), d.getMonth(), 0)) };
+  return { from: "", to: "" };
+}
+function prevRange(f, t, p) {
+  if (!f || !t) return null;
+  if (p === "mtd") { // same days of last month
+    var d = parseD(f), n = daysBetween(f, t);
+    var pf = ymd(new Date(d.getFullYear(), d.getMonth() - 1, 1));
+    return { from: pf, to: addDays(pf, n), label: "ช่วงเดียวกันเดือนก่อน" };
+  }
+  if (p === "lm") {
+    var e = parseD(f); return { from: ymd(new Date(e.getFullYear(), e.getMonth() - 1, 1)), to: addDays(f, -1), label: "เดือนก่อนหน้า" };
+  }
+  var len = daysBetween(f, t) + 1;
+  return { from: addDays(f, -len), to: addDays(f, -1), label: len + " วันก่อนหน้า" };
+}
+
+document.getElementById("presets").addEventListener("click", function (e) {
+  var b = e.target.closest(".preset"); if (!b) return;
+  var r = presetRange(b.dataset.p);
+  RANGE = { p: b.dataset.p, from: r.from, to: r.to };
+  document.getElementById("from").value = r.from; document.getElementById("to").value = r.to;
+  markPreset(); recentShown = 6; prodShown = 8;
+  if (ROWS) renderRich(); else load();
+});
+function applyCustom() {
+  RANGE = { p: "custom", from: document.getElementById("from").value, to: document.getElementById("to").value };
+  if (!RANGE.from && !RANGE.to) RANGE.p = "all";
+  markPreset(); recentShown = 6; prodShown = 8;
+  if (ROWS) renderRich(); else load();
+}
+function markPreset() { document.querySelectorAll(".preset").forEach(function (b) { b.classList.toggle("on", b.dataset.p === RANGE.p); }); }
+
+document.getElementById("mixTabs").addEventListener("click", function (e) {
+  var b = e.target.closest(".tab"); if (b) setMix(b.dataset.t);
+});
+function setMix(t, silent) {
+  MIX = t;
+  document.querySelectorAll("#mixTabs .tab").forEach(function (b) { b.classList.toggle("on", b.dataset.t === t); });
+  if (!silent) { if (ROWS) renderMix(); else if (LAST_BASIC) renderBasicMix(LAST_BASIC); }
+}
+
+/* ---------- RICH render ---------- */
+var CUR = [];   // rows in range
+function renderRich(updated) {
+  var f = RANGE.from, t = RANGE.to;
+  CUR = ROWS.filter(function (r) { return inRange(r.d, f, t); });
+  var s = summarize(CUR);
+  var pr = prevRange(f, t, RANGE.p);
+  var ps = pr ? summarize(ROWS.filter(function (r) { return inRange(r.d, pr.from, pr.to); })) : null;
+
+  var dataFrom = ROWS.reduce(function (m, r) { return !m || r.d < m ? r.d : m; }, "");
+  document.getElementById("rangeLine").textContent = (f || t)
+    ? thDate(f || dataFrom) + " → " + thDate(t || TODAY)
+    : "ทั้งหมด • ตั้งแต่ " + thDate(dataFrom);
+
+  // KPIs
+  function dl(cur, prev, isPts) {
+    if (!ps) return "";
+    if (isPts) {
+      var dp = cur - prev; var c = Math.abs(dp) < 0.5 ? "flat" : dp > 0 ? "up" : "down";
+      return '<span class="delta ' + c + '">' + (dp > 0 ? "▲" : dp < 0 ? "▼" : "") + Math.abs(dp).toFixed(1) + ' pts</span>';
+    }
+    if (!prev) return cur ? '<span class="delta up">ใหม่</span>' : "";
+    var d = (cur - prev) / prev * 100; var cls = Math.abs(d) < 1 ? "flat" : d > 0 ? "up" : "down";
+    return '<span class="delta ' + cls + '">' + (d > 0 ? "▲" : d < 0 ? "▼" : "") + Math.abs(d).toFixed(0) + '%</span>';
+  }
+  var note = ps ? '<span class="delta-note">เทียบ' + esc(pr.label) + ' (' + baht(ps.net) + ')</span>' : "";
+  document.getElementById("kpis").innerHTML =
+    kpiR("hero", "ยอดขายสุทธิ", baht(s.net), s.nOrders + " ออเดอร์ • " + s.units + " ชิ้น", "", dl(s.net, ps && ps.net) + note) +
+    kpiR("", "กำไรขั้นต้น", baht(s.gp), "", "green", dl(s.gp, ps && ps.gp)) +
+    kpiR("", "อัตรากำไร", s.margin.toFixed(1) + "%", "", "", dl(s.margin, ps && ps.margin, true)) +
+    kpiR("", "ออเดอร์", String(s.nOrders), "", "", dl(s.nOrders, ps && ps.nOrders)) +
+    kpiR("", "เฉลี่ย/ออเดอร์", baht(s.aov), "", "", dl(s.aov, ps && ps.aov));
+
+  renderTrend();
+  renderRecent();
+  renderTopCustomers();
+  renderProducts();
+  renderMix();
+  renderInsights(s, ps, pr);
+
+  if (updated) {
+    document.getElementById("foot").textContent = "อัปเดตล่าสุด " + new Date(updated).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" });
+  }
   show("content");
 }
 
-function kpi(cls, lbl, val, sub, valCls) {
-  return '<div class="kpi ' + cls + '">' +
-    '<div class="lbl">' + esc(lbl) + '</div>' +
+function kpiR(cls, lbl, val, sub, valCls, delta) {
+  return '<div class="kpi ' + cls + '"><div class="lbl">' + esc(lbl) + '</div>' +
     '<div class="val ' + (valCls || "") + '">' + esc(val) + '</div>' +
-    (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') +
-  '</div>';
+    (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + (delta || "") + '</div>';
 }
 
-function renderBars(elId, rows, nameFn) {
-  var el = document.getElementById(elId);
-  if (!rows.length) { el.innerHTML = emptyRow(); return; }
-  var max = Math.max.apply(null, rows.map(function (r) { return Number(r.revenue) || 0; })) || 1;
-  el.innerHTML = rows.map(function (r) {
-    var pct = Math.max(3, Math.round((Number(r.revenue) || 0) / max * 100));
-    var meta = (r.units || 0) + " ชิ้น • " + (r.orders || 0) + " ออเดอร์" +
-               (r.profit != null ? " • กำไร " + baht(r.profit) : "");
-    return '<div class="bar-row">' +
-      '<div class="bar-top"><span class="name">' + esc(nameFn(r)) + '</span>' +
-      '<span class="amt">' + baht(r.revenue) + '</span></div>' +
-      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
-      '<div class="bar-meta">' + esc(meta) + '</div>' +
-    '</div>';
+function renderTrend() {
+  var m = {};
+  ROWS.forEach(function (r) { var k = r.d.slice(0, 7); m[k] = (m[k] || 0) + r.net; });
+  var keys = Object.keys(m).sort();
+  if (keys.length > 12) keys = keys.slice(-12);
+  var max = Math.max.apply(null, keys.map(function (k) { return m[k]; })) || 1;
+  var curM = TODAY.slice(0, 7);
+  var f = RANGE.from, t = RANGE.to;
+  var bars = keys.map(function (k) {
+    var mStart = k + "-01", mEnd = k + "-31";
+    var hit = (!f || mEnd >= f) && (!t || mStart <= t);
+    var h = Math.max(2, Math.round(m[k] / max * 100));
+    return '<div class="tb' + (hit ? " in" : "") + (k === curM ? " cur" : "") + '"><div class="v">' + bahtK(m[k]) + '</div><div class="b" style="height:' + h + '%"></div></div>';
+  }).join("");
+  var lbls = keys.map(function (k) { return '<span>' + TH_MON[+k.slice(5) - 1] + '</span>'; }).join("");
+  var best = keys.reduce(function (a, k) { return m[k] > m[a] ? k : a; }, keys[0]);
+  document.getElementById("trend").innerHTML =
+    '<div class="trend-bars">' + bars + '</div><div class="trend-lbls">' + lbls + '</div>' +
+    '<div class="trend-note">เดือนที่ขายดีสุด: <b>' + TH_MON[+best.slice(5) - 1] + '</b> ' + baht(m[best]) +
+    (keys.indexOf(curM) >= 0 ? ' • เส้นประ = เดือนนี้ (ยังไม่จบเดือน)' : '') + '</div>';
+}
+
+function typeTag(t) { return t ? '<span class="tag ' + t + '">' + TYPE_NAME[t] + '</span>' : ""; }
+
+function itemChips(items) {
+  var agg = {}, order = [];
+  items.forEach(function (i) { if (!agg[i.id]) { agg[i.id] = { id: i.id, frame: i.frame, qty: 0 }; order.push(i.id); } agg[i.id].qty += i.qty; });
+  var chips = order.slice(0, 5).map(function (id) {
+    var i = agg[id]; return '<span class="chip ' + frameClass(i.frame) + '">' + esc(id) + (i.qty > 1 ? " ×" + i.qty : "") + '</span>';
+  }).join("");
+  if (order.length > 5) chips += '<span class="chip none">+' + (order.length - 5) + '</span>';
+  return chips;
+}
+
+function renderRecent() {
+  var f = RANGE.from, t = RANGE.to;
+  var list = ORDERS.filter(function (o) { return inRange(o.d, f, t); });
+  document.getElementById("recentCount").textContent = list.length + " ออเดอร์";
+  var el = document.getElementById("recentList");
+  if (!list.length) { el.innerHTML = '<div class="empty">ยังไม่มีออเดอร์ในช่วงนี้</div>'; return; }
+  // how many orders each named customer has overall → mark returning buyers
+  var cnt = {};
+  ORDERS.forEach(function (o) { if (!isAnon(o.cust)) { var k = custKey(o.cust); cnt[k] = (cnt[k] || 0) + 1; } });
+  el.innerHTML = list.slice(0, recentShown).map(function (o) {
+    var anon = isAnon(o.cust);
+    var n = anon ? 0 : cnt[custKey(o.cust)];
+    var gap = /^GAP|RECOUNT/i.test(o.no + " " + o.note);
+    return '<div class="orow"><div class="otop">' +
+      '<div class="oname' + (anon ? " anon" : "") + '">' + (anon ? "ไม่ระบุชื่อ" : esc(o.cust)) + '</div>' +
+      '<div class="oamt">' + baht(o.net) + '</div></div>' +
+      '<div class="ometa"><span>' + ago(o.d) + ' (' + thDate(o.d) + ')</span><span class="dot">•</span><span>' + esc(chName(o.ch)) + '</span>' +
+      (o.seg && o.seg !== "ไม่ระบุ" ? '<span class="dot">•</span><span>' + esc(o.seg) + '</span>' : '') +
+      typeTag(o.type) + (n > 1 ? '<span class="tag reg">ซื้อครั้งที่ ' + n + '</span>' : '') +
+      (gap ? '<span class="tag warn">ยอดจาก recount</span>' : '') + '</div>' +
+      '<div class="oitems">' + itemChips(o.items) + '</div></div>';
+  }).join("") + (list.length > recentShown
+    ? '<button class="more-btn" onclick="recentShown+=10;renderRecent()">ดูเพิ่ม (' + (list.length - recentShown) + ')</button>' : "");
+}
+
+function customerStats(rowsAll) {
+  var m = {};
+  ORDERS.forEach(function (o) {
+    if (isAnon(o.cust)) return;
+    var k = custKey(o.cust);
+    var c = m[k] || (m[k] = { name: o.cust, net: 0, gp: 0, units: 0, orders: 0, first: o.d, last: o.d, ch: {}, type: o.type });
+    c.net += o.net; c.gp += o.gp; c.units += o.qty; c.orders += 1;
+    if (o.d < c.first) c.first = o.d; if (o.d > c.last) { c.last = o.d; }
+    c.ch[o.ch] = (c.ch[o.ch] || 0) + o.net;
+    if (o.type === "reg") c.type = "reg";
+  });
+  return Object.keys(m).map(function (k) { return m[k]; });
+}
+
+function renderTopCustomers() {
+  var f = RANGE.from, t = RANGE.to;
+  // revenue within range, but last-purchase uses all-time data
+  var all = customerStats(); var allMap = {};
+  all.forEach(function (c) { allMap[custKey(c.name)] = c; });
+  var m = {};
+  ORDERS.forEach(function (o) {
+    if (isAnon(o.cust) || !inRange(o.d, f, t)) return;
+    var k = custKey(o.cust); var c = m[k] || (m[k] = { name: o.cust, net: 0, units: 0, orders: 0 });
+    c.net += o.net; c.units += o.qty; c.orders += 1;
+  });
+  var list = Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.net - a.net; });
+  var top = list.slice(0, 5);
+  document.getElementById("topCustCount").textContent = list.length + " รายที่มีชื่อ";
+  var el = document.getElementById("topCustList");
+  if (!top.length) { el.innerHTML = '<div class="empty">ไม่มีลูกค้าที่มีชื่อในช่วงนี้</div>'; return; }
+  el.innerHTML = top.map(function (c, i) {
+    var a = allMap[custKey(c.name)];
+    var silent = daysBetween(a.last, TODAY);
+    var mainCh = Object.keys(a.ch).sort(function (x, y) { return a.ch[y] - a.ch[x]; })[0];
+    return '<div class="orow"><div class="otop">' +
+      '<div class="oname">' + (i + 1) + '. ' + esc(c.name) + '</div><div class="oamt">' + baht(c.net) + '</div></div>' +
+      '<div class="ometa"><span>' + c.orders + ' ออเดอร์ • ' + c.units + ' ชิ้น</span><span class="dot">•</span>' +
+      '<span>ล่าสุด ' + ago(a.last) + '</span><span class="dot">•</span><span>' + esc(chName(mainCh)) + '</span>' +
+      (a.orders > 1 ? '<span class="tag reg">กลับมาซื้อ ' + a.orders + ' ครั้ง</span>' : '') +
+      (a.orders > 1 && silent > 60 ? '<span class="tag warn">เงียบ ' + silent + ' วัน — ทักได้</span>' : '') +
+      '</div></div>';
   }).join("");
 }
 
-function emptyRow() {
-  return '<div class="prow" style="justify-content:center;color:var(--text-dim);grid-template-columns:1fr;text-align:center">ยังไม่มีข้อมูลในช่วงนี้</div>';
+function renderProducts() {
+  var g = groupBy(CUR, function (r) { return r.id; });
+  var info = {}; CUR.forEach(function (r) { info[r.id] = r; });
+  var total = CUR.reduce(function (a, r) { return a + r.net; }, 0);
+  document.getElementById("prodCount").textContent = g.length + " รายการ";
+  var el = document.getElementById("prodList");
+  if (!g.length) { el.innerHTML = '<div class="empty">ยังไม่มีข้อมูลในช่วงนี้</div>'; return; }
+  el.innerHTML = g.slice(0, prodShown).map(function (p, i) {
+    var r = info[p.key];
+    return '<div class="prow"><span class="rank">' + (i + 1) + '</span>' +
+      '<span class="chip ' + frameClass(r.frame) + '">' + esc(p.key) + '</span>' +
+      '<div class="pname"><div class="n">' + esc(r.color || r.name) + '</div><div class="c">' + esc(r.name) + ' • ' + pct(p.net, total).toFixed(0) + '% ของยอด</div></div>' +
+      '<div class="pnum"><div class="rev">' + baht(p.net) + '</div><div class="u">' + p.units + ' ชิ้น • กำไร ' + pct(p.gp, p.net).toFixed(0) + '%</div></div></div>';
+  }).join("") + (g.length > prodShown
+    ? '<button class="more-btn" onclick="prodShown=999;renderProducts()">ดูทั้งหมด (' + g.length + ')</button>' : "");
+}
+
+function renderMix() {
+  var keyFn = MIX === "segment" ? function (r) { return r.seg; }
+    : MIX === "type" ? function (r) { return TYPE_NAME[r.type]; }
+    : MIX === "frame" ? function (r) { return r.frame || "ไม่ระบุ"; }
+    : function (r) { return chName(r.ch); };
+  var g = groupBy(CUR, keyFn);
+  var total = CUR.reduce(function (a, r) { return a + r.net; }, 0);
+  bars(g.map(function (x) {
+    return { name: x.key, revenue: x.net, share: pct(x.net, total),
+      meta: x.orders + " ออเดอร์ • " + x.units + " ชิ้น • กำไร " + pct(x.gp, x.net).toFixed(0) + "% • เฉลี่ย " + baht(x.net / (x.orders || 1)) + "/ออเดอร์" };
+  }));
+}
+
+function bars(rows) {
+  var el = document.getElementById("mixList");
+  if (!rows.length) { el.innerHTML = '<div class="empty">ยังไม่มีข้อมูลในช่วงนี้</div>'; return; }
+  var max = Math.max.apply(null, rows.map(function (r) { return r.revenue; })) || 1;
+  el.innerHTML = rows.map(function (r) {
+    return '<div class="bar-row"><div class="bar-top"><span class="name">' + esc(r.name) + '</span>' +
+      '<span class="amt">' + baht(r.revenue) + (r.share != null ? '<small>' + r.share.toFixed(0) + '%</small>' : '') + '</span></div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + Math.max(3, Math.round(r.revenue / max * 100)) + '%"></div></div>' +
+      '<div class="bar-meta">' + esc(r.meta) + '</div></div>';
+  }).join("");
+}
+
+function renderInsights(s, ps, pr) {
+  var out = [];
+  if (!CUR.length) { document.getElementById("insightBox").classList.add("hidden"); return; }
+
+  // 1) Month-to-date pace vs same days last month (always useful)
+  var d = parseD(TODAY);
+  var mtdF = ymd(new Date(d.getFullYear(), d.getMonth(), 1));
+  var lmF = ymd(new Date(d.getFullYear(), d.getMonth() - 1, 1));
+  var lmT = addDays(lmF, daysBetween(mtdF, TODAY));
+  var mtd = ROWS.filter(function (r) { return inRange(r.d, mtdF, TODAY); }).reduce(function (a, r) { return a + r.net; }, 0);
+  var lmS = ROWS.filter(function (r) { return inRange(r.d, lmF, lmT); }).reduce(function (a, r) { return a + r.net; }, 0);
+  if (lmS || mtd) {
+    var chg = lmS ? (mtd - lmS) / lmS * 100 : null;
+    out.push(["📅", "เดือนนี้ (1–" + d.getDate() + " " + TH_MON[d.getMonth()] + ") ขายได้ <b>" + baht(mtd) + "</b>" +
+      (chg == null ? "" : " — " + (chg >= 0 ? "<b style='color:var(--green)'>มากกว่า</b>" : "<b style='color:var(--red)'>น้อยกว่า</b>") +
+        " ช่วงเดียวกันเดือนก่อน " + Math.abs(chg).toFixed(0) + "% (" + baht(lmS) + ")")]);
+  }
+
+  // 2) Top product
+  var gp = groupBy(CUR, function (r) { return r.id; });
+  if (gp.length) {
+    var c = CUR.filter(function (r) { return r.id === gp[0].key; })[0];
+    out.push(["🏆", "ตัวขายดีสุดคือ <b>" + esc(gp[0].key) + "</b> " + esc(c.color) + " — " + gp[0].units + " ชิ้น (" + pct(gp[0].net, s.net).toFixed(0) + "% ของยอด)"]);
+  }
+
+  // 3) Channel: biggest vs highest margin
+  var gc = groupBy(CUR, function (r) { return chName(r.ch); }).filter(function (x) { return x.key !== "ไม่ระบุ"; });
+  if (gc.length > 1) {
+    var bigM = gc.filter(function (x) { return x.net >= s.net * 0.05; }).sort(function (a, b) { return pct(b.gp, b.net) - pct(a.gp, a.net); })[0];
+    out.push(["🛒", "ยอดมาจาก <b>" + esc(gc[0].key) + "</b> มากสุด (" + pct(gc[0].net, s.net).toFixed(0) + "%)" +
+      (bigM && bigM.key !== gc[0].key ? " แต่ <b>" + esc(bigM.key) + "</b> กำไรดีสุด " + pct(bigM.gp, bigM.net).toFixed(0) + "%" : "")]);
+  }
+
+  // 4) Repeat customers share
+  var reg = CUR.filter(function (r) { return r.type === "reg"; });
+  if (reg.length) {
+    var regNet = reg.reduce(function (a, r) { return a + r.net; }, 0);
+    var regOrd = summarize(reg).nOrders;
+    out.push(["🔁", "ลูกค้าประจำ <b>" + regOrd + " ออเดอร์</b> (" + pct(regOrd, s.nOrders).toFixed(0) + "% ของออเดอร์) แต่ทำยอด <b>" + pct(regNet, s.net).toFixed(0) + "%</b> — เฉลี่ย " + baht(regNet / regOrd) + "/ออเดอร์"]);
+  }
+
+  // 5) Returning customers gone quiet (all-time)
+  var quiet = customerStats().filter(function (c) { return c.orders > 1 && daysBetween(c.last, TODAY) > 60; })
+    .sort(function (a, b) { return b.net - a.net; }).slice(0, 3);
+  if (quiet.length) {
+    out.push(["📞", "ลูกค้าเคยซื้อซ้ำที่เงียบไป >60 วัน: " + quiet.map(function (c) { return "<b>" + esc(c.name) + "</b>"; }).join(", ") + " — ลองทักไปถามอัปเดตได้"]);
+  }
+
+  // 6) Data-quality nudge
+  var ordersIn = ORDERS.filter(function (o) { return inRange(o.d, RANGE.from, RANGE.to); });
+  var anon = ordersIn.filter(function (o) { return isAnon(o.cust); }).length;
+  if (ordersIn.length >= 5 && anon / ordersIn.length > 0.2) {
+    out.push(["✍️", anon + " จาก " + ordersIn.length + " ออเดอร์ (" + pct(anon, ordersIn.length).toFixed(0) + "%) ไม่มีชื่อลูกค้า — ใส่ชื่อ/IG/เบอร์ไว้ จะเห็นลูกค้าซื้อซ้ำชัดขึ้น"]);
+  }
+
+  document.getElementById("insights").innerHTML = out.map(function (x) {
+    return '<li><span class="ic">' + x[0] + '</span><span>' + x[1] + '</span></li>';
+  }).join("");
+  document.getElementById("insightBox").classList.toggle("hidden", !out.length);
+}
+
+/* ---------- BASIC render (fallback, old endpoint) ---------- */
+var LAST_BASIC = null;
+function renderBasic(data) {
+  LAST_BASIC = data;
+  var k = data.kpis || {};
+  document.getElementById("insightBox").classList.add("hidden");
+  document.getElementById("kpis").innerHTML =
+    kpiR("hero", "ยอดขายสุทธิ", baht(k.netSales), (k.orders || 0) + " ออเดอร์ • " + (k.units || 0) + " ชิ้น") +
+    kpiR("", "กำไรขั้นต้น", baht(k.grossProfit), "", "green") +
+    kpiR("", "อัตรากำไร", (k.margin != null ? Number(k.margin).toFixed(1) : "0") + "%", "") +
+    kpiR("", "ต้นทุนรวม", baht(k.totalCost), "") +
+    kpiR("", "เฉลี่ย/ออเดอร์", baht(k.avgOrder), "");
+  var prods = data.byProduct || [];
+  document.getElementById("prodCount").textContent = prods.length + " รายการ";
+  document.getElementById("prodList").innerHTML = prods.length ? prods.slice(0, prodShown).map(function (p, i) {
+    return '<div class="prow"><span class="rank">' + (i + 1) + '</span><span class="chip ' + frameClass(p.frame) + '">' + esc(p.id) + '</span>' +
+      '<div class="pname"><div class="n">' + esc(p.color || p.name) + '</div><div class="c">' + esc(p.name || "") + '</div></div>' +
+      '<div class="pnum"><div class="rev">' + baht(p.revenue) + '</div><div class="u">' + (p.units || 0) + ' ชิ้น • กำไร ' + baht(p.profit) + '</div></div></div>';
+  }).join("") + (prods.length > prodShown ? '<button class="more-btn" onclick="prodShown=999;renderBasic(LAST_BASIC)">ดูทั้งหมด (' + prods.length + ')</button>' : "")
+    : '<div class="empty">ยังไม่มีข้อมูลในช่วงนี้</div>';
+  renderBasicMix(data);
+  document.getElementById("rangeLine").textContent = (data.range && (data.range.from || data.range.to))
+    ? thDate(data.range.from) + " → " + thDate(data.range.to) : "all good • Lucky & Lux";
+  document.getElementById("foot").textContent = "อัปเดตล่าสุด " + new Date(data.updated || Date.now()).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" });
+  show("content");
+}
+function renderBasicMix(data) {
+  var src = MIX === "type" ? (data.byCustomerType || []).map(function (c) { return { key: c.type, r: c }; })
+    : (function () { // merge channels case-insensitively
+      var m = {}; (data.byChannel || []).forEach(function (c) {
+        var k = chName(chKey(c.channel)); var x = m[k] || (m[k] = { key: k, r: { revenue: 0, units: 0, orders: 0, profit: 0 } });
+        x.r.revenue += c.revenue || 0; x.r.units += c.units || 0; x.r.orders += c.orders || 0; x.r.profit += c.profit || 0;
+      }); return Object.keys(m).map(function (k) { return m[k]; });
+    })();
+  src.sort(function (a, b) { return (b.r.revenue || 0) - (a.r.revenue || 0); });
+  var total = src.reduce(function (a, x) { return a + (x.r.revenue || 0); }, 0);
+  bars(src.map(function (x) {
+    return { name: x.key, revenue: x.r.revenue || 0, share: pct(x.r.revenue, total),
+      meta: (x.r.orders || 0) + " ออเดอร์ • " + (x.r.units || 0) + " ชิ้น" + (x.r.profit ? " • กำไร " + pct(x.r.profit, x.r.revenue).toFixed(0) + "%" : "") };
+  }));
 }
 
 load();
