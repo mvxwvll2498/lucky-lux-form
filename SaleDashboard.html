@@ -314,7 +314,7 @@ function ago(s) {
   if (n < 30) return n + " วันก่อน"; if (n < 365) return Math.floor(n / 30) + " เดือนก่อน";
   return thDate(s);
 }
-var TODAY = ymd(new Date());
+var TODAY = ymd(new Date());  // refreshed on every load()
 
 var CH_LABEL = { "walk-in": "หน้าร้าน", "event": "ออกบูธ / Event", "online-shopee": "Shopee", "online-facebook": "Facebook",
   "online-line": "LINE", "phone": "โทรสั่ง", "": "ไม่ระบุ", "ไม่ระบุ": "ไม่ระบุ" };
@@ -352,6 +352,8 @@ function load() {
                net: +r[7] || 0, cost: +r[8] || 0, gp: +r[9] || 0, cust: String(r[10] || "").trim(),
                type: typeKey(r[11]), ch: chKey(r[12]), seg: segName(r[13]), note: r[14] || "" };
     }).filter(function (r) { return /^\d{4}-\d{2}-\d{2}$/.test(r.d); });
+    TODAY = ymd(new Date());
+    buildCustAliases(ROWS.map(function (r) { return r.cust; }));
     ORDERS = buildOrders(ROWS);
     btn.disabled = false;
     document.getElementById("banner").classList.add("hidden");
@@ -424,7 +426,61 @@ function groupBy(rows, keyFn) {
     .sort(function (a, b) { return b.net - a.net; });
 }
 
-function custKey(n) { return String(n || "").trim().toLowerCase(); }
+/* ---------- customer-name matching ----------
+   Same customer is often typed differently in the sheet
+   ("Teethtalk Dental Clinic" / "Teethtalk" / "teethtalk", "joline15" / "jolene15").
+   custKey() maps every spelling to one canonical key, built from live data on each load. */
+var CUST_ALIAS = {}, CUST_DISPLAY = {};
+function normName(n) {
+  return String(n || "").normalize("NFC").toLowerCase()
+    .replace(/^\s*ขายให้\s*/, "")
+    .replace(/[\s._\-()\/,'"@|]+/g, "");
+}
+function lev1(a, b) { // true if edit distance <= 1
+  if (a === b) return true;
+  var la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > 1) return false;
+  if (la > lb) { var t = a; a = b; b = t; la = a.length; lb = b.length; }
+  var i = 0, j = 0, diff = 0;
+  while (i < la && j < lb) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++diff > 1) return false;
+    if (la === lb) { i++; j++; } else { j++; }
+  }
+  return diff + (lb - j) + (la - i) <= 1;
+}
+function buildCustAliases(names) {
+  var cnt = {}, raw = {};
+  names.forEach(function (n) {
+    if (isAnon(n)) return;
+    var k = normName(n); if (!k) return;
+    cnt[k] = (cnt[k] || 0) + 1;
+    var r = raw[k] || (raw[k] = {}); r[n.trim()] = (r[n.trim()] || 0) + 1;
+  });
+  var keys = Object.keys(cnt).sort(function (a, b) { return a.length - b.length || cnt[b] - cnt[a]; });
+  var canon = [], alias = {};
+  keys.forEach(function (k) {
+    var hit = null;
+    for (var i = 0; i < canon.length && !hit; i++) {
+      var c = canon[i];
+      if ((c.length >= 5 && k.indexOf(c) === 0) || (Math.min(c.length, k.length) >= 6 && lev1(c, k))) hit = c;
+    }
+    alias[k] = hit || k;
+    if (!hit) canon.push(k);
+  });
+  // display name = most-used spelling in the group
+  var disp = {}, best = {};
+  keys.forEach(function (k) {
+    var c = alias[k];
+    Object.keys(raw[k]).forEach(function (n) {
+      var v = raw[k][n];
+      if (!best[c] || v > best[c] || (v === best[c] && n.length < disp[c].length)) { best[c] = v; disp[c] = n; }
+    });
+  });
+  CUST_ALIAS = alias; CUST_DISPLAY = disp;
+}
+function custKey(n) { var k = normName(n); return CUST_ALIAS[k] || k; }
+function custName(n) { return CUST_DISPLAY[custKey(n)] || String(n || "").trim(); }
 
 /* ---------- range presets ---------- */
 function presetRange(p) {
@@ -575,7 +631,7 @@ function renderRecent() {
     var n = anon ? 0 : cnt[custKey(o.cust)];
     var gap = /^GAP|RECOUNT/i.test(o.no + " " + o.note);
     return '<div class="orow"><div class="otop">' +
-      '<div class="oname' + (anon ? " anon" : "") + '">' + (anon ? "ไม่ระบุชื่อ" : esc(o.cust)) + '</div>' +
+      '<div class="oname' + (anon ? " anon" : "") + '">' + (anon ? "ไม่ระบุชื่อ" : esc(custName(o.cust))) + '</div>' +
       '<div class="oamt">' + baht(o.net) + '</div></div>' +
       '<div class="ometa"><span>' + ago(o.d) + ' (' + thDate(o.d) + ')</span><span class="dot">•</span><span>' + esc(chName(o.ch)) + '</span>' +
       (o.seg && o.seg !== "ไม่ระบุ" ? '<span class="dot">•</span><span>' + esc(o.seg) + '</span>' : '') +
@@ -591,7 +647,7 @@ function customerStats(rowsAll) {
   ORDERS.forEach(function (o) {
     if (isAnon(o.cust)) return;
     var k = custKey(o.cust);
-    var c = m[k] || (m[k] = { name: o.cust, net: 0, gp: 0, units: 0, orders: 0, first: o.d, last: o.d, ch: {}, type: o.type });
+    var c = m[k] || (m[k] = { name: custName(o.cust), net: 0, gp: 0, units: 0, orders: 0, first: o.d, last: o.d, ch: {}, type: o.type });
     c.net += o.net; c.gp += o.gp; c.units += o.qty; c.orders += 1;
     if (o.d < c.first) c.first = o.d; if (o.d > c.last) { c.last = o.d; }
     c.ch[o.ch] = (c.ch[o.ch] || 0) + o.net;
@@ -608,7 +664,7 @@ function renderTopCustomers() {
   var m = {};
   ORDERS.forEach(function (o) {
     if (isAnon(o.cust) || !inRange(o.d, f, t)) return;
-    var k = custKey(o.cust); var c = m[k] || (m[k] = { name: o.cust, net: 0, units: 0, orders: 0 });
+    var k = custKey(o.cust); var c = m[k] || (m[k] = { name: custName(o.cust), net: 0, units: 0, orders: 0 });
     c.net += o.net; c.units += o.qty; c.orders += 1;
   });
   var list = Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.net - a.net; });
